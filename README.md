@@ -9,7 +9,7 @@ A ready-to-run [Jellyfin](https://jellyfin.org) server in one folder. Jellyfin i
 - Farsi and English, right-to-left pages and the Vazirmatn font
 - Own login page text, buttons and colors
 - Apps page with the server address and links to the TV and phone apps
-- Live TV from the public [iptv-org](https://github.com/iptv-org/iptv) list, tested every 6 hours so only working channels stay
+- Live TV from the public [iptv-org](https://github.com/iptv-org/iptv) list, tested every hour so only working channels stay, with a relay that makes them start faster
 - HTTPS through nginx, with Jellyfin's own password reset page blocked
 - Upgrade with one command, with a backup and an automatic way back
 - Playback settings for a server without a graphics card
@@ -108,7 +108,15 @@ It asks for a mailbox, sends a test email, and saves it only if the test works. 
 
 ### Live TV
 
-To hide a channel, put its id under `[hide]` in `customize/tv-channels.txt`. The ids are in `data/signup/tv.json`. A channel disappears after three failed checks and comes back by itself. There is no TV guide. Every viewer uses the server's internet connection, about 1 to 3 GB per hour. Check that you may show these channels in your country. To turn live TV off for a user, use Users in the Jellyfin dashboard.
+To hide a channel, put its id under `[hide]` in `customize/tv-channels.txt`. The ids are in `data/signup/tv.json`.
+
+Every hour each channel is tested: the video must arrive faster than it plays, and new video must keep coming. A channel that fails is removed at once and comes back after two good checks in a row.
+
+The most watched channels come first, counted in minutes over the last 30 days. Channels that nobody watched keep the order of `tv-channels.txt`. The order changes once a day.
+
+`customize/relay.py` downloads the video of a channel ahead of the player and shares it between viewers. It works only while somebody watches.
+
+There is no TV guide. Live TV uses the server's internet connection, about 1 to 3 GB per hour for each viewer. Check that you may show these channels in your country. To turn live TV off for a user, use Users in the Jellyfin dashboard.
 
 ## Playback settings
 
@@ -117,11 +125,12 @@ To hide a channel, put its id under `[hide]` in `customize/tv-channels.txt`. The
 | Setting | Value | Why |
 |---|---|---|
 | Encoder preset | veryfast | Almost the quality of medium for less processor time |
-| H.264 CRF | 23 | Good quality at a moderate bitrate |
+| H.264 CRF | 20 | High quality, about 2.4 Mbps for a 1080p series in our test |
+| Stereo volume boost | 2 | 5.1 sound played in stereo is loud enough with less distortion than 3 |
 | Tone mapping | on | Right colors when HDR is shown on a normal screen |
 | Throttling, delete old segments | on | Saves processor time and disk space |
 
-On a 16-core Xeon E5-2670 (2012), 8 conversions from 1080p HEVC to H.264 at the same time ran at 1.1 times real time or better. With an Intel, AMD or NVIDIA graphics card, give it to the `jellyfin` container and turn on hardware acceleration in Dashboard, Playback.
+On a 16-core Xeon E5-2670 (2012), 6 conversions from 1080p HEVC to H.264 at the same time ran at 1.4 times real time. With an Intel, AMD or NVIDIA graphics card, give it to the `jellyfin` container and turn on hardware acceleration in Dashboard, Playback.
 
 The files in `config/` are used only for a new installation. Later, change settings in the Jellyfin dashboard.
 
