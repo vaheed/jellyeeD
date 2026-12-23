@@ -189,18 +189,30 @@ def admin_login(err=""):
     return page("Signup admin", ('<p class="e" role="alert">%s</p>' % html.escape(err) if err else "") + '<form method="post" action="%s"><input type="hidden" name="do" value="login"><label for="u">Jellyfin admin username</label><input id="u" name="u" autocomplete="username" required>'
       '<label for="p">Password</label><input id="p" name="p" type="password" autocomplete="current-password" required><button>Log in</button></form>' % A)
 
+ADMIN_CSS = """main{max-width:72rem;padding:2rem 1rem}h1{margin:0 0 1.5rem}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;margin-bottom:1.5rem;padding:.75rem 1rem;background:#1b1b1b;border-radius:6px}.bar p{margin:0;flex:1 1 auto}
+.tag{display:inline-block;padding:.1rem .6rem;border-radius:1rem;font-size:.875rem;font-weight:600;white-space:nowrap;background:#12391f;color:#8fe3a8}.tag.off{background:#3d2a10;color:#ffcf8a}
+form{margin:0}form button{width:auto;margin:0;padding:.45rem .8rem;font-size:.875rem;white-space:nowrap;background:#2c2c2c;border:1px solid #6b6b6b;cursor:pointer}form button:hover{background:#3d3d3d}form .red{background:transparent;border-color:#c9665f;color:#ffb4ab}form .red:hover{background:#4a1512}
+table{border-collapse:collapse;width:100%}th{color:#bbb;font-size:.875rem;font-weight:600}td,th{text-align:left;padding:.7rem .75rem;border-bottom:1px solid #333}tbody tr:hover{background:#181818}td.n{white-space:nowrap}td.m{overflow-wrap:anywhere}.none{color:#a0a0a0}
+.acts{display:flex;gap:.4rem;justify-content:flex-end}th:last-child{text-align:right}
+@media(max-width:62rem){table,tbody,tr,td{display:block}thead{display:none}tr{margin-bottom:1rem;padding:.5rem .25rem;border:1px solid #3a3a3a;border-radius:6px}td{display:flex;gap:1rem;padding:.35rem .75rem;border:0}td::before{content:attr(data-l);flex:0 0 5.5rem;color:#bbb}td.a::before{display:none}.acts{flex-wrap:wrap;justify-content:flex-start;padding-top:.4rem}form button{padding:.65rem .9rem}}"""
+
 def admin_page(tok):
     e = html.escape; c = db()
     try: info = {r[0].lower(): r[1:] for r in c.execute("select username,email,mobile,created from signups")}
     finally: c.close()
-    btn = lambda do, uid, text: '<form method="post" action="%s"><input type="hidden" name="t" value="%s"><input type="hidden" name="do" value="%s"><input type="hidden" name="id" value="%s"><button>%s</button></form>' % (A, tok, do, uid, text)
-    rows = ""
-    for u in sorted((u for u in api("GET", "/Users") if not u["Policy"]["IsAdministrator"]), key=lambda u: -(info.get(u["Name"].lower(), ("", "", 0))[2])):
+    btn = lambda do, uid, text, red=False: '<form method="post" action="%s"><input type="hidden" name="t" value="%s"><input type="hidden" name="do" value="%s"><input type="hidden" name="id" value="%s"><button%s>%s</button></form>' % (A, tok, do, uid, ' class="red"' if red else "", text)
+    cell = lambda label, text, kind="m": '<td class="%s" data-l="%s">%s</td>' % (kind, label, text or '<span class="none">None</span>')
+    users = sorted((u for u in api("GET", "/Users") if not u["Policy"]["IsAdministrator"]), key=lambda u: -(info.get(u["Name"].lower(), ("", "", 0))[2])); rows = ""
+    for u in users:
         i = info.get(u["Name"].lower(), ("", "", 0)); off = u["Policy"]["IsDisabled"]
-        rows += "<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>" % (e(u["Name"]), e(i[0]), e(i[1]), time.strftime("%Y-%m-%d", time.gmtime(i[2])) if i[2] else "", "Disabled" if off else "Active", btn("enable" if off else "disable", u["Id"], "Enable" if off else "Disable") + btn("password", u["Id"], "New password") + btn("delete", u["Id"], "Delete"))
+        rows += "<tr>" + cell("Username", "<b>%s</b>" % e(u["Name"])) + cell("Email", e(i[0])) + cell("Mobile", e(i[1]), "n") + cell("Joined", time.strftime("%Y-%m-%d", time.gmtime(i[2])) if i[2] else "", "n") + \
+            cell("Status", '<span class="tag%s">%s</span>' % (" off" if off else "", "Disabled" if off else "Active"), "n") + \
+            '<td class="a"><div class="acts">%s%s%s</div></td></tr>' % (btn("password", u["Id"], "New password"), btn("enable" if off else "disable", u["Id"], "Enable" if off else "Disable"), btn("delete", u["Id"], "Delete", True))
     o = is_open()
-    return page("Signup admin", '<style>main{max-width:60rem}td form{display:inline-block;margin:.15rem}td form button{margin:0;padding:.5rem;width:auto}.w{overflow-x:auto}table{border-collapse:collapse;width:100%%}td,th{text-align:left;padding:.5rem;border-bottom:1px solid #444}</style><p>Signup is <b>%s</b>.</p>%s<h2>Users</h2><div class="w"><table><tr><th>Username</th><th>Email</th><th>Mobile</th><th>Joined</th><th>Status</th><th>Action</th></tr>%s</table></div>%s' % (
-        "open" if o else "closed", btn("close" if o else "open", "", "Close signup" if o else "Open signup"), rows or '<tr><td colspan="6">No users yet.</td></tr>', btn("logout", "", "Log out")))
+    table = '<table><thead><tr><th>Username</th><th>Email</th><th>Mobile</th><th>Joined</th><th>Status</th><th>Actions</th></tr></thead><tbody>%s</tbody></table>' % rows if rows else "<p>No users yet. New accounts appear here after signup.</p>"
+    return page("Signup admin", '<style>%s</style><div class="bar"><p>Signup <span class="tag%s">%s</span></p>%s%s</div><h2>Users (%d)</h2>%s' % (
+        ADMIN_CSS, "" if o else " off", "Open" if o else "Closed", btn("close" if o else "open", "", "Close signup" if o else "Open signup"), btn("logout", "", "Log out"), len(users), table))
 
 def admin_ask(tok, do, u):
     """Asks before something that cannot be undone. Pages have no scripts, so this is a page of its own."""
