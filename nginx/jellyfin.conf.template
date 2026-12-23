@@ -1,0 +1,64 @@
+# nginx fills in SITE_HOST, CERT_NAME and CDN_HOST from .env when the container starts.
+# Jellyfin on every name. Jellyfin (18097) and the signup page (18098) listen on this machine only.
+map $http_upgrade $ws_connection { default upgrade; "" ""; }
+# Real visitor address. CDN_HOST comes through a CDN, which puts it in X-Forwarded-For (public addresses only are accepted).
+# On every other name nobody may choose the address, so it is the one that connected.
+map $host $via_cdn { default 0; "${CDN_HOST}" 1; }
+map "$via_cdn|$http_x_forwarded_for" $client_ip {
+    default $remote_addr;
+    "~^1\|(?:10\.|127\.|0\.|169\.254\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)" $remote_addr;
+    "~^1\|(?<visitor4>\d{1,3}(?:\.\d{1,3}){3})$" $visitor4;
+    "~*^1\|(?<visitor6>[23][0-9a-f]{0,3}:[0-9a-f:]+)$" $visitor6;
+}
+log_format visitor '$client_ip [$time_local] $host "$request_method $uri" $status $body_bytes_sent "$http_user_agent"';
+# Some routers hide visitors behind their own private address. With such a router, a limit per address would count everybody as one
+# person, so private addresses get only the shared limit.
+map $client_ip $signup_key { default $client_ip; "~^(?:10|172\.(?:1[6-9]|2\d|3[01])|192\.168)\." ""; }
+limit_req_zone $signup_key zone=signup:1m rate=10r/m;
+limit_req_zone $server_name zone=signupall:1m rate=120r/m;
+limit_req_zone $binary_remote_addr zone=signupadmin:1m rate=40r/m;
+server {
+    listen 80;
+    server_name _;
+    server_tokens off;
+    access_log /var/log/nginx/access.log visitor;
+    location ^~ /.well-known/acme-challenge/ { root /var/www/certbot; default_type text/plain; }
+    # Browsers go to HTTPS. Apps are served directly: a redirect turns their POST into GET and breaks login.
+    location = / { return 301 https://$host/; }
+    location ^~ /web/ { return 301 https://$host$request_uri; }
+    location = /apps { return 301 https://${SITE_HOST}/apps; }
+    location = /forgot { return 301 https://${SITE_HOST}/forgot; }
+    location ^~ /signup { return 301 https://${SITE_HOST}$request_uri; }
+    client_max_body_size 0;
+    location ~* forgotpassword { return 403; }
+    location ~* "/(videos|audio|subtitles)/.*\"" { return 403; }
+    location / { proxy_pass http://127.0.0.1:18097; include /etc/nginx/media-proxy.conf; }
+}
+server {
+    http2 on;
+    listen 8096;
+    listen 8920 ssl;
+    listen 443 ssl;
+    server_name _;
+    server_tokens off;
+    access_log /var/log/nginx/access.log visitor;
+    ssl_certificate     /etc/letsencrypt/live/${CERT_NAME}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${CERT_NAME}/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    # Signup works only on live over HTTPS, so its per-visitor limits see the real address.
+    set $signup "$scheme://$host";
+    location = /signup { if ($signup != "https://${SITE_HOST}") { return 301 https://${SITE_HOST}/signup; } limit_req zone=signup burst=10 nodelay; limit_req zone=signupall burst=60 nodelay; client_max_body_size 8k; proxy_pass http://127.0.0.1:18098; include /etc/nginx/media-proxy.conf; }
+    location = /forgot { if ($signup != "https://${SITE_HOST}") { return 301 https://${SITE_HOST}/forgot; } limit_req zone=signup burst=10 nodelay; limit_req zone=signupall burst=60 nodelay; client_max_body_size 8k; proxy_pass http://127.0.0.1:18098; include /etc/nginx/media-proxy.conf; }
+    location = /apps { if ($signup != "https://${SITE_HOST}") { return 301 https://${SITE_HOST}/apps; } proxy_pass http://127.0.0.1:18098; include /etc/nginx/media-proxy.conf; }
+    # Adds /custom/live.js to Jellyfin's page (language choice). Nothing inside Jellyfin is changed, so upgrades keep it.
+    location = /custom/vazirmatn.woff2 { alias /customize/vazirmatn.woff2; default_type font/woff2; types { } add_header Cache-Control "public, max-age=2592000"; }
+    location = /custom/live.js { alias /customize/live.js; default_type application/javascript; add_header Cache-Control no-cache; }
+    location = /web/ { proxy_pass http://127.0.0.1:18097; include /etc/nginx/media-proxy.conf; proxy_set_header Accept-Encoding ""; proxy_set_header If-None-Match ""; proxy_set_header If-Modified-Since ""; sub_filter '<head>' '<head><script src="/custom/live.js"></script>'; sub_filter_once on; }
+    location = /web/index.html { proxy_pass http://127.0.0.1:18097; include /etc/nginx/media-proxy.conf; proxy_set_header Accept-Encoding ""; proxy_set_header If-None-Match ""; proxy_set_header If-Modified-Since ""; sub_filter '<head>' '<head><script src="/custom/live.js"></script>'; sub_filter_once on; }
+
+    location = /signup/admin { if ($signup != "https://${SITE_HOST}") { return 301 https://${SITE_HOST}/signup/admin; } limit_req zone=signupadmin burst=20 nodelay; client_max_body_size 8k; proxy_pass http://127.0.0.1:18098; include /etc/nginx/media-proxy.conf; }
+    client_max_body_size 0;
+    location ~* forgotpassword { return 403; }
+    location ~* "/(videos|audio|subtitles)/.*\"" { return 403; }
+    location / { proxy_pass http://127.0.0.1:18097; include /etc/nginx/media-proxy.conf; }
+}
