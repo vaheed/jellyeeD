@@ -1,7 +1,7 @@
-{LOGIN_TEXT}
-
 [New account]({SITE}/signup)
 
 [Forgot password]({SITE}/forgot)
 
 [Apps]({SITE}/apps)
+
+{LOGIN_TEXT}
