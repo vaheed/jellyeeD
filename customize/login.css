@@ -19,7 +19,7 @@
 #loginPage .manualLoginForm .checkboxContainer { margin: 0 0 1rem; }
 #loginPage .button-submit { margin: 0; padding: .75em 1em; border-radius: .4em; }
 
-/* Below the form: the first link of login.txt is a button, the next two and the language are plain links, LOGIN_TEXT comes last */
+/* Below the form: the first link of login.txt is a button, the next two and the language are small buttons, LOGIN_TEXT comes last */
 #loginPage .readOnlyContent { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 1.1rem; }
 #loginPage .loginDisclaimerContainer, #loginPage .loginDisclaimer { display: contents; }
 #loginPage .loginDisclaimer p { order: 1; margin: 0; }
@@ -47,3 +47,10 @@
 #loginPage .emby-button { transition: none; }
 #loginPage .readOnlyContent { align-items: baseline; }
 #loginPage .loginDisclaimer p:nth-child(n+4), #loginPage .loginDisclaimer p:nth-child(n+4) a { unicode-bidi: plaintext; }
+/* Small buttons, side by side */
+#loginPage .readOnlyContent { gap: .5rem; align-items: stretch; }
+#loginPage .loginDisclaimer p:nth-child(2), #loginPage .loginDisclaimer p:nth-child(3), #loginPage .liveLang { flex: 1 1 auto; }
+#loginPage .loginDisclaimer p:first-child { margin: .15rem 0 0; }
+#loginPage .loginDisclaimer p:nth-child(2) a, #loginPage .loginDisclaimer p:nth-child(3) a, #loginPage .liveLang { display: block; box-sizing: border-box; width: 100%; height: 100%; padding: .55em .8em; background: #1d1d1d; border: 1px solid #3d3d3d; border-radius: .4em; color: #d1d1d1; font-size: .87em; text-align: center; white-space: nowrap; }
+#loginPage .liveLang { width: auto; height: auto; }
+#loginPage .loginDisclaimer p:nth-child(2) a:hover, #loginPage .loginDisclaimer p:nth-child(3) a:hover, #loginPage .liveLang:hover { background: #2e2e2e; border-color: #6b6b6b; color: #fff; text-decoration: none; }
