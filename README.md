@@ -103,7 +103,7 @@ To add another language, add a word list like `FA` in `customize/signup.py` and 
 
 ### Login page wallpapers
 
-The login page shows wallpapers of the 15 TV shows that got new episodes last. People can see them without logging in. Change the time in `customize/web/live.js` (`EVERY`), how dark they are in `customize/login.css` (`.liveWall::after`), and which shows in `customize/signup.py` (`wallpapers`).
+The login page shows wallpapers of the 15 TV shows that got new episodes last. People can see them without logging in. Each refresh starts with a different one. Change the time in `customize/web/live.js` (`EVERY`), the look in `customize/login.css`, and which shows in `customize/signup.py` (`wallpapers`).
 
 ### Password emails
 

@@ -1,17 +1,47 @@
-/* Login page: own buttons in place of Quick Connect and Forgot Password */
+/* Login page: a calm panel with the form, and the artwork beside it (above it on phones). web/live.js adds .liveWall */
+#loginPage { isolation: isolate; background: #101010; }
 #loginPage .btnQuick, #loginPage .btnForgotPassword { display: none !important; }
-#loginPage .readOnlyContent { display: flex; flex-direction: column; }
-#loginPage .loginDisclaimerContainer, #loginPage .loginDisclaimer { display: contents; }
-#loginPage .liveLang { order: -1; }
-#loginPage .loginDisclaimer p { order: 2; text-align: center; margin: 1.5em 0 0; }
-#loginPage .loginDisclaimer p:not(:first-child) { order: -2; margin: 0; }
-#loginPage .loginDisclaimer p:not(:first-child) a, #loginPage .liveLang { display: block; box-sizing: border-box; width: 100%; margin: .25em 0; padding: .9em 1em; border-radius: .2em; background: #424242; color: #fff; font-weight: 600; text-align: center; text-decoration: none; border: 0; font-size: inherit; line-height: 1.35; cursor: pointer; }
-#loginPage .loginDisclaimer p:not(:first-child) a:hover, #loginPage .liveLang:hover, #loginPage .liveLang:focus, #loginPage .loginDisclaimer p:not(:first-child) a:focus { background: #5a5a5a; }
-/* Wallpapers behind the login form (web/live.js), darkened so that the text stays readable */
-#loginPage { isolation: isolate; }
-#loginPage .liveWall { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: #101010; }
-#loginPage .liveWall div { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0; transition: opacity 1.5s; }
+
+/* Artwork */
+#loginPage .liveWall { position: absolute; top: 0; left: 0; right: 0; height: 33vh; z-index: -1; overflow: hidden; background: #101010; }
+#loginPage .liveWall div { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background-size: cover; background-position: center 25%; opacity: 0; transition: opacity 2s; }
 #loginPage .liveWall div.on { opacity: 1; }
-#loginPage .liveWall::after { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, .65); }
+#loginPage .liveWall::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: linear-gradient(to bottom, rgba(16, 16, 16, .35), rgba(16, 16, 16, .1) 40%, #101010); }
+
+/* Form */
+#loginPage > div:not(.liveWall) { box-sizing: border-box; margin: 0 auto !important; padding: 25vh 1.5rem 2rem !important; width: 100%; max-width: 30rem; }
+#loginPage .manualLoginForm, #loginPage .readOnlyContent { width: 100%; max-width: none; margin: 0 !important; }
+#loginPage .manualLoginForm > div:first-child { justify-content: flex-start; padding: 0; }
+#loginPage h1 { margin: 0 0 1.25rem; font-size: 1.75rem; font-weight: 600; color: #fff; }
+#loginPage .emby-input { padding: .75em .8em; background: #1d1d1d; border: 1px solid #6b6b6b; border-radius: .4em; }
+#loginPage .emby-input:focus { border-color: #00a4dc; }
+#loginPage .button-submit { margin: 1.25rem 0 0; padding: .9em 1em; border-radius: .4em; }
+
+/* Below the form: the first link of login.txt is a button, the others and the language are plain links, the text comes last */
+#loginPage .readOnlyContent { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 1.5rem; }
+#loginPage .loginDisclaimerContainer, #loginPage .loginDisclaimer { display: contents; }
+#loginPage .loginDisclaimer p { order: 1; margin: 0; }
+#loginPage .loginDisclaimer p:nth-child(2) { order: 0; width: 100%; margin: .75rem 0 .5rem; }
+#loginPage .loginDisclaimer p a, #loginPage .liveLang { display: inline-block; margin: 0; padding: .7em 0; background: none; border: 0; color: #c8c8c8; font-size: .95em; font-weight: 400; line-height: 1.35; text-decoration: none; cursor: pointer; }
+#loginPage .loginDisclaimer p a:hover, #loginPage .liveLang:hover { color: #fff; text-decoration: underline; }
+#loginPage .loginDisclaimer p a:focus-visible, #loginPage .liveLang:focus-visible { outline: 2px solid #00a4dc; outline-offset: 2px; }
+#loginPage .loginDisclaimer p:nth-child(2) a { display: block; box-sizing: border-box; width: 100%; padding: .85em 1em; border: 1px solid #6b6b6b; border-radius: .4em; color: #fff; font-size: 1em; font-weight: 600; text-align: center; }
+#loginPage .loginDisclaimer p:nth-child(2) a:hover { background: #2a2a2a; text-decoration: none; }
+#loginPage .liveLang { order: 2; }
+#loginPage .loginDisclaimer p:first-child { order: 3; width: 100%; margin-top: 1rem; color: #9a9a9a; font-size: .9em; text-align: center; }
+#loginPage .loginDisclaimer p:first-child a { padding: .4em 0; font-size: 1em; }
+
+/* Wide screens: panel at the start side, artwork in the rest */
+@media (min-width: 60em) and (min-aspect-ratio: 1/1) {
+  #loginPage > div:not(.liveWall) { position: fixed; top: 0; bottom: 0; inset-inline-start: 0; width: 27rem; max-width: none; margin: 0 !important; padding: 5rem 2.5rem 2rem !important; display: flex; flex-direction: column; overflow-y: auto; background: #101010; }
+  #loginPage > div:not(.liveWall)::before, #loginPage > div:not(.liveWall)::after { content: ""; flex: 1 0 0; }
+  #loginPage .liveWall { position: fixed; height: auto; bottom: 0; left: auto; right: auto; inset-inline-start: 27rem; inset-inline-end: 0; }
+  #loginPage .liveWall div { background-position: center; }
+  #loginPage .liveWall::after { background: linear-gradient(to right, #101010, rgba(16, 16, 16, 0) 18rem); }
+  [dir="rtl"] #loginPage .liveWall::after { background: linear-gradient(to left, #101010, rgba(16, 16, 16, 0) 18rem); }
+}
 @media (prefers-reduced-motion: reduce) { #loginPage .liveWall div { transition: none; } }
-#loginPage .emby-input { background: rgba(16, 16, 16, .8); }
+/* Jellyfin animates its buttons from its own look to this one when the page opens */
+#loginPage .emby-button { transition: none; }
+#loginPage .readOnlyContent { align-items: baseline; }
+#loginPage .loginDisclaimer p:first-child, #loginPage .loginDisclaimer p:first-child a { unicode-bidi: plaintext; }

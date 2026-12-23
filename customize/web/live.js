@@ -28,7 +28,12 @@
     var box = document.createElement("div"); box.className = "liveWall"; box.setAttribute("aria-hidden", "true"); page.insertBefore(box, page.firstChild);
     var start = function () { show(box); setInterval(function () { if (!document.hidden && box.offsetWidth) show(box); }, EVERY); };
     if (papers) return start();
-    fetch("/custom/wallpapers.json").then(function (r) { return r.json(); }).then(function (list) { papers = list; start(); }).catch(function () {});
+    fetch("/custom/wallpapers.json").then(function (r) { return r.json(); }).then(function (list) {
+      /* Random order, and never the same first picture twice in a row, so each refresh looks different. */
+      for (var i = list.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = list[i]; list[i] = list[j]; list[j] = x; }
+      try { if (list.length > 1 && list[0] === localStorage.getItem("liveWall")) list.push(list.shift()); localStorage.setItem("liveWall", list[0]); } catch (e) {}
+      papers = list; start();
+    }).catch(function () {});
   }
   function update() {
     var page = document.getElementById("loginPage");
