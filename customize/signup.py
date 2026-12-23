@@ -88,7 +88,7 @@ FA = {
  "Server": "سرور", "Username": "نام کاربری", "Password": "رمز عبور", "Go to login": "رفتن به صفحه ورود", "Back to login": "بازگشت به صفحه ورود",
  "Signup is closed": "ثبت‌نام بسته است", "New accounts are not open right now.": "در حال حاضر ثبت‌نام جدید امکان‌پذیر نیست.", "Signup is closed.": "ثبت‌نام بسته است.",
  "Forgot password": "فراموشی رمز عبور", "Enter the email you signed up with. We will send a new password to it.": "ایمیلی را که با آن ثبت‌نام کرده‌اید وارد کنید. رمز عبور جدید به آن فرستاده می‌شود.",
- "Email is not ready yet. For a new password, message us on Telegram and send your email and mobile number by direct message.": "ارسال ایمیل هنوز آماده نیست. برای رمز عبور جدید در تلگرام به ما پیام دهید و ایمیل و شماره تماس خود را دایرکت کنید.",
+ "Email is not ready yet. For a new password, open our Telegram, tap the message button and send your email and mobile number.": "ارسال ایمیل هنوز آماده نیست. برای رمز عبور جدید تلگرام ما را باز کنید، دکمه پیام را بزنید و ایمیل و شماره موبایل خود را بفرستید.",
  "Email is not ready yet. For a new password, ask the person who runs this server.": "ارسال ایمیل هنوز آماده نیست. برای رمز عبور جدید با مدیر سرور تماس بگیرید.",
  "Send new password": "ارسال رمز عبور جدید", "Check your email": "ایمیل خود را ببینید",
  "If this email has an account, a new password is on its way. Look in the spam folder too.": "اگر این ایمیل حساب داشته باشد، رمز عبور جدید برای آن فرستاده می‌شود. پوشه اسپم را هم ببینید.",
@@ -160,8 +160,8 @@ def forgot(email, ip):
 def forgot_form(err="", email=""):
     e = html.escape
     if not os.path.exists(MAIL):
-        button = '<a class="b" href="https://t.me/%s?direct"><bdi dir="ltr">Telegram: @%s</bdi></a>' % (e(TELEGRAM, True), e(TELEGRAM)) if TELEGRAM else ""
-        text = "Email is not ready yet. For a new password, message us on Telegram and send your email and mobile number by direct message." if TELEGRAM else "Email is not ready yet. For a new password, ask the person who runs this server."
+        button = '<a class="b" href="https://t.me/%s"><bdi dir="ltr">Telegram: @%s</bdi></a>' % (e(TELEGRAM, True), e(TELEGRAM)) if TELEGRAM else ""
+        text = "Email is not ready yet. For a new password, open our Telegram, tap the message button and send your email and mobile number." if TELEGRAM else "Email is not ready yet. For a new password, ask the person who runs this server."
         return page("Forgot password", '<p>%s</p>%s<a class="b g" href="/web/">%s</a>' % (tr(text), button, tr("Back to login")), F)
     return page("Forgot password", ('<p class="e" role="alert">%s</p>' % e(tr(err)) if err else "") + '<p>%s</p><form method="post" action="/forgot"><label for="email">%s</label><input id="email" name="email" type="email" autocomplete="email" maxlength="200" required value="%s"><button>%s</button></form><a class="b g" href="/web/">%s</a>' % (
         tr("Enter the email you signed up with. We will send a new password to it."), tr("Email"), e(email, True), tr("Send new password"), tr("Back to login")), F)
