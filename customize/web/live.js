@@ -3,12 +3,17 @@
 (function () {
   var fa = /(?:^|; )lang=fa(?:;|$)/.test(document.cookie);
   document.documentElement.setAttribute("data-culture", fa ? "fa" : "en-us");
+  /* The site name in place of Jellyfin's logo while the page loads, and in place of "Jellyfin" as the title of the browser tab. */
+  var site = document.currentScript && document.currentScript.getAttribute("data-site") || location.hostname;
+  var splash = '.splashLogo{position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:0!important;width:auto!important;height:auto!important;margin:0!important;transform:none!important;background:#101010!important;display:flex;align-items:center;justify-content:center}' +
+    '.splashLogo::after{content:"' + site.replace(/[^a-z0-9.-]/gi, "") + '";direction:ltr;color:#fff;font:600 clamp(1.4rem,5vw,2.4rem)/1.2 "Noto Sans",system-ui,sans-serif;letter-spacing:.01em}';
+  function title() { if (document.title === "Jellyfin") document.title = site; }
   /* Vazir font: the whole site in Farsi, and the Farsi button in English. Icon fonts are left alone. */
   var css = document.createElement("style");
-  css.textContent = '@font-face{font-family:Vazirmatn;src:url(/custom/vazirmatn.woff2) format("woff2");font-weight:100 900;font-display:swap}#loginPage .liveLang:lang(fa){font-family:Vazirmatn,sans-serif}' +
+  css.textContent = splash + '@font-face{font-family:Vazirmatn;src:url(/custom/vazirmatn.woff2) format("woff2");font-weight:100 900;font-display:swap}#loginPage .liveLang:lang(fa){font-family:Vazirmatn,sans-serif}' +
     (fa ? 'html,body,body *:not(.material-icons):not([class*="material-icons"]):not([class*="material-symbols"]){font-family:Vazirmatn,"Noto Sans",sans-serif!important}' : "");
   document.head.appendChild(css);
-  var words = fa ? { signup: "ساخت حساب جدید", forgot: "فراموشی رمز عبور", apps: "برنامه‌های موبایل و تلویزیون" } : { signup: "New account", forgot: "Forgot password", apps: "TV and phone apps" };
+  var words = fa ? { signup: "ساخت حساب جدید", forgot: "فراموشی رمز عبور", apps: "برنامه‌ها" } : { signup: "New account", forgot: "Forgot password", apps: "Apps" };
   /* Login page background: wallpapers of the latest TV shows, a new one every 30 seconds. It lives inside the login page,
      so it goes away after login, and nothing is loaded while the page or the browser tab is hidden. */
   var EVERY = 30000, papers = null, next = 0;
@@ -51,5 +56,5 @@
       box.appendChild(b);
     }
   }
-  document.addEventListener("DOMContentLoaded", function () { new MutationObserver(update).observe(document.body, { childList: true, subtree: true }); update(); });
+  document.addEventListener("DOMContentLoaded", function () { title(); new MutationObserver(title).observe(document.head, { childList: true, subtree: true, characterData: true }); new MutationObserver(update).observe(document.body, { childList: true, subtree: true }); update(); });
 })();

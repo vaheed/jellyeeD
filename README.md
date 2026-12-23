@@ -9,6 +9,7 @@ A ready-to-run [Jellyfin](https://jellyfin.org) server in one folder. Jellyfin i
 - Farsi and English, right-to-left pages and the Vazirmatn font
 - Own login page text, buttons and colors
 - Login page with wallpapers of the latest TV shows, a new one every 30 seconds, and the same look on the signup, forgot password and apps pages
+- Your domain name on the loading screen, in the browser tab and as the name of the installed web app
 - Apps page with the server address and links to the TV and phone apps
 - Live TV from the public [iptv-org](https://github.com/iptv-org/iptv) list, tested every hour so only working channels stay, with a relay that makes them start faster
 - HTTPS through nginx, with Jellyfin's own password reset page blocked
