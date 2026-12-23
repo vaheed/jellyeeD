@@ -8,6 +8,7 @@ A ready-to-run [Jellyfin](https://jellyfin.org) server in one folder. Jellyfin i
 - Forgot password by email
 - Farsi and English, right-to-left pages and the Vazirmatn font
 - Own login page text, buttons and colors
+- Login page background with wallpapers of the latest TV shows, a new one every 30 seconds
 - Apps page with the server address and links to the TV and phone apps
 - Live TV from the public [iptv-org](https://github.com/iptv-org/iptv) list, tested every hour so only working channels stay, with a relay that makes them start faster
 - HTTPS through nginx, with Jellyfin's own password reset page blocked
@@ -99,6 +100,10 @@ It downloads the version, makes a backup, starts the new version and checks it. 
 `{SITE}` and `{LOGIN_TEXT}` in `login.txt` are filled in from `.env`. Login text and CSS typed in the Jellyfin dashboard are replaced by these files when `customize` starts.
 
 To add another language, add a word list like `FA` in `customize/signup.py` and the matching words in `customize/web/live.js`.
+
+### Login page wallpapers
+
+The login page shows wallpapers of the 15 TV shows that got new episodes last. People can see them without logging in. Change the time in `customize/web/live.js` (`EVERY`), how dark they are in `customize/login.css` (`.liveWall::after`), and which shows in `customize/signup.py` (`wallpapers`).
 
 ### Password emails
 
