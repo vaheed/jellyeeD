@@ -13,7 +13,7 @@ KEY = open(DATA + "/jellyfin.key").read().strip()
 DB = DATA + "/signups.db"
 SITE = os.environ.get("SIGNUP_SITE", "https://jellyfin.example.com")
 TELEGRAM = os.environ.get("TELEGRAM", "").strip().lstrip("@")
-LOGIN_TEXT = os.environ.get("LOGIN_TEXT", "").strip() or "Welcome"
+LOGIN_TEXT = os.environ.get("LOGIN_TEXT", "").strip()
 PER_IP_HOUR, PER_DAY = 5, 200
 def per_hour(ip):
     """5 for one visitor. While the router shows everybody as one private address, that address stands for all visitors."""
@@ -90,6 +90,7 @@ FA = {
  "Forgot password": "فراموشی رمز عبور", "Enter the email you signed up with. We will send a new password to it.": "ایمیلی را که با آن ثبت‌نام کرده‌اید وارد کنید. رمز عبور جدید به آن فرستاده می‌شود.",
  "Email is not ready yet. For a new password, open our Telegram, tap the message button and send your email and mobile number.": "ارسال ایمیل هنوز آماده نیست. برای رمز عبور جدید تلگرام ما را باز کنید، دکمه پیام را بزنید و ایمیل و شماره موبایل خود را بفرستید.",
  "Email is not ready yet. For a new password, ask the person who runs this server.": "ارسال ایمیل هنوز آماده نیست. برای رمز عبور جدید با مدیر سرور تماس بگیرید.",
+ "Need help? Telegram:": "کمک لازم دارید؟ تلگرام:",
  "Send new password": "ارسال رمز عبور جدید", "Check your email": "ایمیل خود را ببینید",
  "If this email has an account, a new password is on its way. Look in the spam folder too.": "اگر این ایمیل حساب داشته باشد، رمز عبور جدید برای آن فرستاده می‌شود. پوشه اسپم را هم ببینید.",
  "Please enter a correct email address.": "لطفاً یک ایمیل درست وارد کنید.", "Please enter a correct mobile number.": "لطفاً یک شماره موبایل درست وارد کنید.",
@@ -101,16 +102,25 @@ FA = {
 REQ = threading.local()  # .fa: this visitor chose Farsi
 def tr(s): return FA.get(s, s) if getattr(REQ, "fa", False) else s
 
-CSS = """@font-face{font-family:Vazirmatn;src:url(/custom/vazirmatn.woff2) format("woff2");font-weight:100 900;font-display:swap}:lang(fa),:lang(fa) input,:lang(fa) button{font-family:Vazirmatn,system-ui,sans-serif}body{margin:0;background:#101010;color:#eee;font-size:16px;line-height:1.5}html:lang(en) body{font-family:system-ui,sans-serif}main{max-width:22rem;margin:0 auto;padding:3rem 1rem}h1{font-size:1.5rem;font-weight:600}
-label{display:block;margin:1rem 0 .3rem}input[type=email],input[type=tel]{direction:ltr}.b.g{margin-top:.5rem;background:#424242}input{box-sizing:border-box;width:100%;padding:.75rem;font-size:1rem;color:#fff;background:#292929;border:1px solid #777;border-radius:4px}
-button,.b{display:block;box-sizing:border-box;width:100%;margin-top:1.5rem;padding:.8rem;font-size:1rem;font-weight:600;text-align:center;text-decoration:none;color:#fff;background:#00729c;border:0;border-radius:4px}
-:focus-visible{outline:3px solid #7fd4f5;outline-offset:2px}a{color:#7fd4f5}.e{padding:.7rem;border:1px solid #ff8a80;border-radius:4px;color:#ffb4ab}dt{color:#bbb}dd{direction:ltr;text-align:start;margin:0 0 1rem;font:600 1.4rem monospace;overflow-wrap:anywhere}"""
+CSS = """@font-face{font-family:Vazirmatn;src:url(/custom/vazirmatn.woff2) format("woff2");font-weight:100 900;font-display:swap}
+html{font-size:93%;background:#101010}*{box-sizing:border-box}body{margin:0;background:#101010;color:#d1d1d1;font:1rem/1.5 "Noto Sans",system-ui,sans-serif}:lang(fa),:lang(fa) input,:lang(fa) button{font-family:Vazirmatn,"Noto Sans",sans-serif}
+main{max-width:25rem;margin:0 auto;padding:2rem 1.5rem}h1{margin:0 0 1rem;font-size:1.5rem;font-weight:600;color:#fff}h2{margin:1.5rem 0 .5rem;font-size:1.1rem;font-weight:600;color:#fff}p{margin:0 0 1rem}
+label{display:block;margin:0 0 .25rem}input{display:block;width:100%;margin:0 0 .9rem;padding:.6em .75em;font:inherit;color:#fff;background:#1d1d1d;border:1px solid #6b6b6b;border-radius:.4em}input[type=email],input[type=tel]{direction:ltr}input:focus{outline:0;border-color:#00a4dc;box-shadow:0 0 0 1px #00a4dc}
+button,.b{display:block;width:100%;margin:.65rem 0 0;padding:.7em 1em;font:inherit;font-weight:600;text-align:center;text-decoration:none;color:#0b1418;background:#00a4dc;border:1px solid #00a4dc;border-radius:.4em;cursor:pointer}button:hover,.b:hover{background:#1fb4e8}.b.g{color:#fff;background:none;border-color:#6b6b6b}.b.g:hover{background:#2a2a2a}
+:focus-visible{outline:2px solid #7fd4f5;outline-offset:2px}a{color:#7fd4f5}.f{margin:1rem 0 0;display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem 1.25rem;font-size:.9em;color:#a8a8a8}.f a{color:#d1d1d1;text-decoration:none}.f a:hover{color:#fff;text-decoration:underline}
+.e{padding:.6rem .75rem;border:1px solid #ff8a80;border-radius:.4em;color:#ffb4ab}dl{margin:0 0 1rem}dt{color:#a8a8a8}dd{direction:ltr;text-align:start;margin:0 0 .75rem;font:600 1.2rem monospace;color:#fff;overflow-wrap:anywhere}
+.logo{display:block;width:2rem;height:2rem;margin:0 0 1.5rem}.art .wall{position:absolute;top:0;left:0;right:0;height:28vh;background:center 25%/cover}.art .wall::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(to bottom,rgba(16,16,16,.35),rgba(16,16,16,.1) 40%,#101010)}.art main{position:relative;padding-top:23vh}.art .logo{position:absolute;top:1rem}
+@media(min-width:48em) and (min-aspect-ratio:1/1){.art main{position:fixed;top:0;bottom:0;inset-inline-start:0;width:25rem;max-width:none;margin:0;padding:1.5rem 2rem;display:flex;flex-direction:column;overflow-y:auto}.art main>*{flex-shrink:0}.art main::after{content:"";margin-bottom:auto}.art .logo{position:static;margin:0 0 auto}.art h1{margin-top:1.5rem}
+.art .wall{position:fixed;height:auto;bottom:0;left:auto;right:auto;inset-inline-start:25rem;inset-inline-end:0;background-position:center}.art .wall::after{background:linear-gradient(to right,#101010,rgba(16,16,16,0) 14rem)}[dir=rtl] .art .wall::after{background:linear-gradient(to left,#101010,rgba(16,16,16,0) 14rem)}}"""
 
-def page(title, body, switch=None):
-    fa = getattr(REQ, "fa", False)
-    if switch: body = body + '<a class="b g" href="%s?lang=%s" lang="%s">%s</a>' % (switch, "en" if fa else "fa", "en" if fa else "fa", "English" if fa else "فارسی")
-    return ('<!doctype html><html lang="%s" dir="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>%s</title><style>%s</style></head><body><main><h1>%s</h1>%s</main></body></html>' % (
-        "fa" if fa else "en", "rtl" if fa else "ltr", tr(title), CSS, tr(title), body)).encode()
+def page(title, body, switch=None, help=False, art=True):
+    """One look for all pages, the same as the login page (login.css): a panel, and the wallpaper of a random TV show beside it."""
+    fa = getattr(REQ, "fa", False); foot = ""; e = html.escape
+    if switch: foot += '<a href="%s?lang=%s" lang="%s">%s</a>' % (switch, "en" if fa else "fa", "en" if fa else "fa", "English" if fa else "فارسی")
+    if help and TELEGRAM: foot += '<span>%s <a href="https://t.me/%s"><bdi dir="ltr">@%s</bdi></a></span>' % (tr("Need help? Telegram:"), e(TELEGRAM, True), e(TELEGRAM))
+    walls = wallpapers() if art else []
+    return ('<!doctype html><html lang="%s" dir="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>%s</title><style>%s</style></head><body%s>%s<main>%s<h1>%s</h1>%s%s</main></body></html>' % (
+        "fa" if fa else "en", "rtl" if fa else "ltr", tr(title), CSS, ' class="art"' if walls else "", '<div class="wall" style="background-image:url(%s&amp;maxWidth=1600)"></div>' % e(secrets.choice(walls), True) if walls else "", '<img class="logo" src="/web/%s" alt="">' % LOGO[0] if LOGO else "", tr(title), body, '<div class="f">%s</div>' % foot if foot else "")).encode()
 
 def form(err="", email="", mobile=""):
     e = html.escape
@@ -118,7 +128,7 @@ def form(err="", email="", mobile=""):
     return page("Create account", (('<p class="e" role="alert">%s</p>' % e(tr(err))) if err else "") +
       '<form method="post" action="/signup"><label for="email">%s</label><input id="email" name="email" type="email" autocomplete="email" maxlength="200" required value="%s">'
       '<label for="mobile">%s</label><input id="mobile" name="mobile" type="tel" autocomplete="tel" maxlength="25" required value="%s"><button>%s</button></form>'
-      '<a class="b g" href="/web/">%s</a>' % (tr("Email"), e(email, True), tr("Mobile number"), e(mobile, True), tr("Create account"), tr("I already have an account")), "/signup")
+      '<a class="b g" href="/web/">%s</a>' % (tr("Email"), e(email, True), tr("Mobile number"), e(mobile, True), tr("Create account"), tr("I already have an account")), "/signup", True)
 
 MAIL = DATA + "/mail.json"
 F = "/forgot"
@@ -164,7 +174,7 @@ def forgot_form(err="", email=""):
         text = "Email is not ready yet. For a new password, open our Telegram, tap the message button and send your email and mobile number." if TELEGRAM else "Email is not ready yet. For a new password, ask the person who runs this server."
         return page("Forgot password", '<p>%s</p>%s<a class="b g" href="/web/">%s</a>' % (tr(text), button, tr("Back to login")), F)
     return page("Forgot password", ('<p class="e" role="alert">%s</p>' % e(tr(err)) if err else "") + '<p>%s</p><form method="post" action="/forgot"><label for="email">%s</label><input id="email" name="email" type="email" autocomplete="email" maxlength="200" required value="%s"><button>%s</button></form><a class="b g" href="/web/">%s</a>' % (
-        tr("Enter the email you signed up with. We will send a new password to it."), tr("Email"), e(email, True), tr("Send new password"), tr("Back to login")), F)
+        tr("Enter the email you signed up with. We will send a new password to it."), tr("Email"), e(email, True), tr("Send new password"), tr("Back to login")), F, True)
 
 APPS = (("Android TV, Google TV", "https://play.google.com/store/apps/details?id=org.jellyfin.androidtv"), ("Android TV without Google Play (APK file)", "https://github.com/jellyfin/jellyfin-androidtv/releases/latest"),
         ("Apple TV, iPhone, iPad (Swiftfin)", "https://apps.apple.com/app/swiftfin/id1604098728"), ("Android phone and tablet", "https://play.google.com/store/apps/details?id=org.jellyfin.mobile"), ("iPhone and iPad", "https://apps.apple.com/app/jellyfin-mobile/id1480192618"))
@@ -212,7 +222,7 @@ def admin_page(tok):
     o = is_open()
     table = '<table><thead><tr><th>Username</th><th>Email</th><th>Mobile</th><th>Joined</th><th>Status</th><th>Actions</th></tr></thead><tbody>%s</tbody></table>' % rows if rows else "<p>No users yet. New accounts appear here after signup.</p>"
     return page("Signup admin", '<style>%s</style><div class="bar"><p>Signup <span class="tag%s">%s</span></p>%s%s</div><h2>Users (%d)</h2>%s' % (
-        ADMIN_CSS, "" if o else " off", "Open" if o else "Closed", btn("close" if o else "open", "", "Close signup" if o else "Open signup"), btn("logout", "", "Log out"), len(users), table))
+        ADMIN_CSS, "" if o else " off", "Open" if o else "Closed", btn("close" if o else "open", "", "Close signup" if o else "Open signup"), btn("logout", "", "Log out"), len(users), table), art=False)
 
 def admin_ask(tok, do, u):
     """Asks before something that cannot be undone. Pages have no scripts, so this is a page of its own."""
@@ -264,7 +274,7 @@ class H(BaseHTTPRequestHandler):
     def send(self, code, body):
         self.send_response(code)
         for k, v in (("Content-Type", "text/html; charset=utf-8"), ("Content-Length", str(len(body))), ("Cache-Control", "no-store"), ("X-Frame-Options", "DENY"), ("Referrer-Policy", "no-referrer"),
-                     ("Content-Security-Policy", "default-src 'none'; font-src 'self'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")): self.send_header(k, v)
+                     ("Content-Security-Policy", "default-src 'none'; font-src 'self'; img-src 'self'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")): self.send_header(k, v)
         if self.new_lang: self.send_header("Set-Cookie", "lang=%s; Path=/; Max-Age=31536000; Secure; SameSite=Lax" % self.new_lang)
         self.end_headers(); self.wfile.write(body)
     def language(self):
@@ -276,7 +286,7 @@ class H(BaseHTTPRequestHandler):
         self.language()
         p = self.path.split("?")[0]
         if p == "/custom/wallpapers.json":
-            body = wallpapers(); self.send_response(200)
+            body = json.dumps(wallpapers()).encode(); self.send_response(200)
             for k, v in (("Content-Type", "application/json"), ("Content-Length", str(len(body))), ("Cache-Control", "public, max-age=300")): self.send_header(k, v)
             self.end_headers(); return self.wfile.write(body)
         if p == "/apps": return self.send(200, apps_page())
@@ -335,21 +345,25 @@ def login_page():
     read = lambda n: open(os.path.join(HERE, n), encoding="utf-8").read()
     for _ in range(360):
         try:
-            b = api("GET", "/System/Configuration/branding"); new = dict(b, LoginDisclaimer=read("login.txt").strip().replace("{SITE}", SITE).replace("{LOGIN_TEXT}", LOGIN_TEXT), CustomCss=read("login.css"))
+            b = api("GET", "/System/Configuration/branding"); new = dict(b, LoginDisclaimer=read("login.txt").replace("{SITE}", SITE).replace("{LOGIN_TEXT}", LOGIN_TEXT).strip(), CustomCss=read("login.css"))
             if new != b: api("POST", "/System/Configuration/Branding", new)
-            return print("login page ready", flush=True)
+            wallpapers(); return print("login page ready", flush=True)
         except (OSError, ValueError): time.sleep(5)
 
 WALLPAPERS = {"at": 0, "list": []}
+LOGO = []  # Jellyfin's icon; its file name changes with each version
+def load_wallpapers():
+    try:
+        with urllib.request.urlopen(API + "/web/index.html", timeout=10) as x: LOGO[:] = re.findall(r"touchicon\.[0-9a-f]+\.png", x.read().decode())[:1]
+        shows = api("GET", "/Items?recursive=true&includeItemTypes=Series&imageTypes=Backdrop&sortBy=DateLastContentAdded&sortOrder=Descending&limit=15&enableUserData=false")["Items"]
+        WALLPAPERS["list"] = ["/Items/%s/Images/Backdrop?quality=80&tag=%s" % (i["Id"], i["BackdropImageTags"][0]) for i in shows if i.get("BackdropImageTags")]
+    except (OSError, ValueError) as x: print("wallpapers:", type(x).__name__, flush=True)
+
 def wallpapers():
-    """Addresses of the wallpapers of the TV shows that got new episodes last. The login page shows them (web/live.js)."""
+    """Addresses of the wallpapers of the TV shows that got new episodes last. A new list is loaded in the background, so no page waits for it."""
     if time.time() - WALLPAPERS["at"] > 600:
-        WALLPAPERS["at"] = time.time()
-        try:
-            shows = api("GET", "/Items?recursive=true&includeItemTypes=Series&imageTypes=Backdrop&sortBy=DateLastContentAdded&sortOrder=Descending&limit=15&enableUserData=false")["Items"]
-            WALLPAPERS["list"] = ["/Items/%s/Images/Backdrop?quality=80&tag=%s" % (i["Id"], i["BackdropImageTags"][0]) for i in shows if i.get("BackdropImageTags")]
-        except (OSError, ValueError) as x: print("wallpapers:", type(x).__name__, flush=True)
-    return json.dumps(WALLPAPERS["list"]).encode()
+        WALLPAPERS["at"] = time.time(); threading.Thread(target=load_wallpapers, daemon=True).start()
+    return WALLPAPERS["list"]
 
 def refresh_guide():
     t = next(t for t in api("GET", "/ScheduledTasks") if t["Key"] == "RefreshGuide")
