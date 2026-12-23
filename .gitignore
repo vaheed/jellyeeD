@@ -1,0 +1,35 @@
+# Ignore everything first, then allow only the files that are safe to publish.
+# A new file therefore stays private until it is added here on purpose.
+/*
+!/.gitignore
+!/.env.example
+!/README.md
+!/docker-compose.yml
+!/install.sh
+!/upgrade.sh
+!/config/
+!/customize/
+!/host/
+!/nginx/
+
+# Never publish these, wherever they are.
+.env
+.env.*
+!.env.example
+/data/
+/backups/
+/customize/tv-channels.txt
+*.key
+*.pem
+*.crt
+*.p12
+*.db
+*.db-*
+*.sqlite*
+*.log
+*.bak
+*.tar.gz
+mail.json
+credentials*
+__pycache__/
+*.pyc
