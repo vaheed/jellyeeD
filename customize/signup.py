@@ -3,7 +3,7 @@ import html, ipaddress, json, os, re, secrets, smtplib, sqlite3, ssl, sys, threa
 from email.message import EmailMessage
 from email.utils import formatdate, make_msgid
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import livetv
+import livetv, relay
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from socketserver import ThreadingMixIn
 API = "http://127.0.0.1:18097"
@@ -26,6 +26,7 @@ def db():
     c = sqlite3.connect(DB, timeout=20)
     c.execute("create table if not exists signups(id integer primary key, created integer, email text unique, mobile text, username text, ip text)")
     c.execute("create table if not exists settings(k text primary key, v text)")
+    c.execute("create table if not exists watched(day text, channel text, minutes integer, primary key(day, channel))")
     c.execute("create table if not exists resets(created integer, email text, ip text)")
     return c
 
@@ -248,10 +249,12 @@ class H(BaseHTTPRequestHandler):
             except OSError: body = b"#EXTM3U\n"
             kind = "application/x-mpegurl"
             if p.startswith("/tv/logo/"): body = livetv.logo(DATA, p[9:]); kind = "image/png" if body and body[:1] == b"\x89" else "image/webp" if body and body[8:12] == b"WEBP" else "image/jpeg"
-            to = None if body else livetv.link(DATA, p[4:-5])
-            if to: to, body = livetv.play(to); body = body and body.encode()
-            self.send_response(200 if body else 302 if to else 404)
-            if to: self.send_header("Location", to)
+            if not body and not p.startswith("/tv/logo/"):
+                try:
+                    if p.startswith("/tv/s/"): body, kind = relay.get_piece(p[6:]) or (None, kind)
+                    else: body = relay.viewer_list(DATA, p[6:-5], watched) if p.startswith("/tv/m/") else relay.open_channel(DATA, p[4:-5]); body = body and body.encode()
+                except Exception as x: print("live tv: %s %s" % (p[:40], type(x).__name__), flush=True)
+            self.send_response(200 if body else 404)
             self.send_header("Content-Type", kind); self.send_header("Content-Length", str(len(body or b""))); self.end_headers(); return self.wfile.write(body or b"")
         if self.path.split("?")[0] == F: return self.send(200, forgot_form())
         if self.path.split("?")[0] == A:
@@ -305,20 +308,58 @@ def refresh_guide():
     t = next(t for t in api("GET", "/ScheduledTasks") if t["Key"] == "RefreshGuide")
     if t["State"] == "Idle": api("POST", "/ScheduledTasks/Running/" + t["Id"])
 
+def watched(channel):
+    """One more minute of this channel was watched."""
+    c = db()
+    try:
+        with c: c.execute("insert or ignore into watched values(date('now'),?,0)", (channel,)); c.execute("update watched set minutes=minutes+1 where day=date('now') and channel=?", (channel,))
+    except sqlite3.Error: pass
+    finally: c.close()
+
+def popular():
+    """Minutes watched in the last 30 days, for each channel."""
+    c = db()
+    try:
+        with c: c.execute("delete from watched where day<date('now','-60 days')")
+        return dict(c.execute("select channel,sum(minutes) from watched where day>date('now','-30 days') group by channel"))
+    finally: c.close()
+
+def warm():
+    """Opens each new channel once. Jellyfin examines a channel the first time, which takes 6 to 8 seconds, and remembers the result."""
+    f = DATA + "/warm.json"; now = time.time()
+    try: done = {k: v for k, v in json.load(open(f)).items() if now - v < 20 * 86400}
+    except (OSError, ValueError): done = {}
+    u = next(u["Id"] for u in api("GET", "/Users") if u["Policy"]["IsAdministrator"]); names = livetv.numbers(DATA); name = lambda c: names.get((c.get("ChannelNumber"), c["Name"]))
+    for _ in range(60):  # a new list must have arrived in Jellyfin first
+        if next(t for t in api("GET", "/ScheduledTasks") if t["Key"] == "RefreshGuide")["State"] == "Idle": break
+        time.sleep(5)
+    todo = [c for c in api("GET", "/LiveTv/Channels?userId=%s&limit=1000" % u)["Items"] if name(c) and name(c) not in done]
+    def one(c):
+        try:
+            s = api("POST", "/Items/%s/PlaybackInfo?userId=%s&autoOpenLiveStream=true" % (c["Id"], u), {"UserId": u, "AutoOpenLiveStream": True, "DeviceProfile": {"MaxStreamingBitrate": 60000000, "TranscodingProfiles": [{"Container": "ts", "Type": "Video", "VideoCodec": "h264", "AudioCodec": "aac", "Protocol": "hls", "Context": "Streaming"}]}})["MediaSources"][0]
+            if s.get("LiveStreamId"): api("POST", "/LiveStreams/Close?liveStreamId=" + urllib.parse.quote(s["LiveStreamId"]))
+            done[name(c)] = now
+        except Exception as x: print("live tv: could not prepare", c["Name"], type(x).__name__, flush=True)
+    with livetv.ThreadPoolExecutor(4) as pool: list(pool.map(one, todo))
+    with open(f + ".tmp", "w") as h: json.dump(done, h)
+    os.replace(f + ".tmp", f)
+    if todo: print("live tv: prepared %d channels" % len(todo), flush=True)
+
 def live_tv():
-    """Every 6 hours: test the channels, save the working ones, tell Jellyfin when the list changed."""
+    """Every hour: test the channels, save the working ones, tell Jellyfin when the list changed."""
     f = DATA + "/tv.json"
     while True:
         try: wait = livetv.EVERY - (time.time() - max(os.path.getmtime(f), 0)) if os.path.getmtime(f) > os.path.getmtime(HERE + "/tv-channels.txt") else 0
         except OSError: wait = 0
         try:
             if wait > 0: changed = False
-            else: changed, n, ch = livetv.build(DATA, HERE + "/tv-channels.txt"); wait = livetv.EVERY; print("live tv: %d of %d channels work" % (len(ch), n), flush=True)
+            else: changed, n, ch = livetv.build(DATA, HERE + "/tv-channels.txt", popular()); wait = livetv.EVERY; print("live tv: %d of %d channels work" % (len(ch), n), flush=True)
             hosts = api("GET", "/System/Configuration/livetv")["TunerHosts"]
             if not any(h["Url"] == TUNER for h in hosts):
                 api("POST", "/LiveTv/TunerHosts", {"Type": "m3u", "Url": TUNER, "FriendlyName": "Live TV", "TunerCount": 0, "UserAgent": livetv.UA, "AllowHWTranscoding": True, "AllowStreamSharing": True, "EnableStreamLooping": False, "IgnoreDts": True}); changed = True
             if changed: refresh_guide()
             if livetv.logos(DATA): refresh_guide()
+            warm()
         except Exception as x: print("live tv:", type(x).__name__, x, flush=True); wait = 600
         time.sleep(max(wait, 60))
 

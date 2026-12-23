@@ -1,19 +1,48 @@
 """Live TV list for Jellyfin: takes public channels from iptv-org, tests that video really arrives, and keeps only working ones.
 
-Jellyfin reads http://127.0.0.1:18098/tv/channels.m3u. Each channel has a fixed address (/tv/ID.m3u8) that leads to the
-link that works now, so favourites survive when a link changes. These addresses are not public: nginx does not pass /tv/.
+Jellyfin reads http://127.0.0.1:18098/tv/channels.m3u. Each channel has a fixed address (/tv/ID.m3u8), so
+favourites survive when the link of the broadcaster changes. relay.py answers there. These addresses are not public: nginx does not pass /tv/.
 """
-import json, os, re, sys, time, urllib.parse, urllib.request
+import http.client, json, os, re, ssl, sys, threading, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 SRC = "https://iptv-org.github.io/api/"
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
-EVERY = 6 * 3600
+EVERY = 3600
+SLOW = 0.9  # a channel is removed when a piece of video takes longer than this part of its playing time to arrive
 # Hosts that re-stream other people's channels. Only the broadcasters' own addresses are used.
 SKIP = re.compile(r"^https?://([^/]*\.)?(antik\.sk|jmp2\.uk|freem3u\.xyz|onrender\.com|protv\.ro|dens\.tv|smartplaytv\.in|tangotv\.in|pishow\.tv|ektv\.in|mjh\.nz|githubusercontent\.com|omxx\.net|playstop\.me|livetvstream\.co\.uk|bonus-tv\.ru|cdn-redge\.media|iptvperu\.tv|\d+\.\d+\.\d+\.\d+)[:/]")
 
+TLS = ssl.create_default_context()
+IDLE = {}  # (scheme, host) -> open connections; a new one costs about half a second to a far broadcaster
+IDLE_LOCK = threading.Lock()
+
 def get(url, limit=4_000_000, timeout=10):
-    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=timeout) as r:
-        return r.geturl(), r.read(limit)
+    """Downloads over an open connection when there is one. Returns (final address, bytes)."""
+    for _ in range(6):  # redirects
+        u = urllib.parse.urlsplit(url); where = (u.scheme, u.netloc)
+        if u.scheme not in ("http", "https"): raise OSError("not a web address")
+        path = urllib.parse.quote(u.path or "/", safe="/%:=&;@+$,!~*'()[]") + ("?" + urllib.parse.quote(u.query, safe="/%:=&;@+$,!~*'()[]?") if u.query else "")
+        while True:
+            with IDLE_LOCK:
+                old = [x for x in IDLE.pop(where, []) if time.time() - x[1] < 20]; c = old.pop()[0] if old else None
+                if old: IDLE[where] = old
+            used = c is not None
+            if not used: c = http.client.HTTPSConnection(u.netloc, timeout=timeout, context=TLS) if u.scheme == "https" else http.client.HTTPConnection(u.netloc, timeout=timeout)
+            try:
+                if used: c.sock.settimeout(timeout)
+                c.request("GET", path, headers={"User-Agent": UA, "Accept": "*/*"}); r = c.getresponse(); break
+            except (OSError, http.client.HTTPException, AttributeError):
+                c.close()
+                if not used: raise  # an old connection may have been closed by the other side: try the next one
+        try: d = r.read(limit)
+        except BaseException: c.close(); raise
+        if r.isclosed() and not r.will_close:
+            with IDLE_LOCK: IDLE.setdefault(where, []).append((c, time.time()))
+        else: c.close()
+        if r.status in (301, 302, 303, 307, 308) and r.headers.get("Location"): url = urllib.parse.urljoin(url, r.headers["Location"]); continue
+        if r.status not in (200, 206): raise urllib.error.HTTPError(url, r.status, r.reason, r.headers, None)
+        return url, d
+    raise OSError("too many redirects")
 
 def one_quality(text, base):
     """From a list of quality levels keeps one: the best up to 720p, H.264 if there is a choice. Jellyfin would open all of them
@@ -40,17 +69,29 @@ def play(url):
     except Exception: return url, None
 
 def works(url):
-    """True when the newest piece of video can really be downloaded."""
+    """True when the channel really plays: the newest piece of video arrives faster than it plays, and new pieces keep coming."""
     try:
-        for _ in range(3):  # master list, quality list, video
+        to, small = play(url); url = to or small.split()[-1]
+        def newest():
             base, d = get(url); t = d.decode("utf-8", "replace")
-            if not t.lstrip("\ufeff \r\n").startswith("#EXTM3U"): return False
-            if re.search(r"#EXT-X-(SESSION-)?KEY:.*(SAMPLE-AES|skd:|widevine)", t): return False
-            lines = [x.strip() for x in t.splitlines() if x.strip()]; urls = [x for x in lines if x[0] != "#"]
-            if not urls: return False
-            if "#EXT-X-STREAM-INF" in t: to, small = one_quality(t, base); url = to or (small and small.split()[-1]) or urllib.parse.urljoin(base, urls[0]); continue
-            _, seg = get(urllib.parse.urljoin(base, urls[-1]), 60_000)
-            return len(seg) >= 8_000 and b"<html" not in seg[:500].lower()
+            if not t.lstrip("\ufeff \r\n").startswith("#EXTM3U") or re.search(r"#EXT-X-(SESSION-)?KEY:.*(SAMPLE-AES|skd:|widevine)", t): return None
+            lines = [x.strip() for x in t.splitlines() if x.strip()]; urls = [x for x in lines if x[0] != "#"]; secs = re.findall(r"#EXTINF:\s*([\d.]+)", t)
+            return urls and secs and (urllib.parse.urljoin(base, urls[-1]), float(secs[-1]) or 1, re.findall(r"#EXT-X-MEDIA-SEQUENCE:\s*(\d+)", t), len(urls), "#EXT-X-ENDLIST" in t)
+        one = newest()
+        if not one: return False
+        start = time.time()
+        with urllib.request.urlopen(urllib.request.Request(one[0], headers={"User-Agent": UA}), timeout=10) as r:
+            seg = b""; size = int(r.headers.get("Content-Length") or 0)
+            while len(seg) < 1_500_000 and time.time() - start < 15:
+                d = r.read(65536)
+                if not d: break
+                seg += d
+        if len(seg) < 8_000 or b"<html" in seg[:500].lower(): return False
+        if (time.time() - start) * max(size, len(seg)) / len(seg) > one[1] * SLOW: return False
+        if one[4]: return True  # a finished list, it does not grow
+        for _ in range(3):
+            time.sleep(min(one[1] + 1, 12)); two = newest()
+            if two and (two[0], two[2], two[3]) != (one[0], one[2], one[3]): return True
     except Exception: return False
     return False
 
@@ -63,8 +104,9 @@ def config(path):
         out[part].append(line)
     return out
 
-def build(data, conf):
-    f = data + "/tv.json"
+def build(data, conf, minutes=None):
+    """minutes: how long each channel was watched lately. The most watched come first, then the order of tv-channels.txt."""
+    minutes = minutes or {}; f = data + "/tv.json"
     try: old = json.load(open(f))
     except (OSError, ValueError): old = {"channels": {}, "next": {"fa": 1, "world": 501}}
     load = lambda n: json.loads(get(SRC + n + ".json", 60_000_000, 60)[1].decode())
@@ -92,17 +134,21 @@ def build(data, conf):
             if works(u) or (time.sleep(2) or works(u)): return key, u
         return key, None
     with ThreadPoolExecutor(16) as pool: found = dict(pool.map(test, want))
-    if sum(bool(u) for u in found.values()) < len(old["channels"]) / 3: raise OSError("too few channels answered, keeping the old list")
-    new = {"next": old["next"], "channels": {}}
+    if sum(bool(u) for u in found.values()) < len(old["channels"]) / 2: raise OSError("too few channels answered, keeping the old list")
+    today = time.strftime("%Y-%m-%d"); rank = old.get("ranked") != today  # once a day, so the numbers do not jump while people watch
+    new = {"next": {"fa": 1, "world": 501} if rank else old["next"], "ranked": today, "channels": {}, "out": {}}; out = old.get("out", {})
+    if rank: want.sort(key=lambda w: -minutes.get(w[0], 0))  # keeps the order of equal ones
     for key, name, group, logo, urls in want:
-        was = old["channels"].get(key); url = found[key]; missed = 0 if url else (was["missed"] + 1 if was else 9)
-        if missed >= 3: continue  # gone after three failed checks (18 hours)
-        if was and was["group"] == group: number = was["number"]
+        was = old["channels"].get(key); url = found[key]
+        # A channel that does not play is removed at once. It comes back after two good checks in a row.
+        if not url: new["out"][key] = 0; continue
+        if key in out and out[key] < 1: new["out"][key] = 1; continue
+        if was and was["group"] == group and not rank: number = was["number"]
         else: number = new["next"][group]; new["next"][group] += 1
-        new["channels"][key] = {"name": name, "group": group, "number": number, "logo": logos.get(logo, ""), "url": url or was["url"], "missed": missed}
+        new["channels"][key] = {"name": name, "group": group, "number": number, "logo": logos.get(logo, ""), "url": url}
     with open(f + ".tmp", "w") as h: json.dump(new, h)
     os.replace(f + ".tmp", f)
-    return set(new["channels"]) != set(old["channels"]), len(want), new["channels"]
+    return {k: c["number"] for k, c in new["channels"].items()} != {k: c["number"] for k, c in old["channels"].items()}, len(want), new["channels"]
 
 def logos(data, seconds=900):
     """Keeps a copy of each logo. The logo hosts refuse fast downloads, so this goes slowly. Returns how many are new."""
@@ -131,6 +177,10 @@ def m3u(data, base):
     for k, c in sorted(json.load(open(data + "/tv.json"))["channels"].items(), key=lambda x: x[1]["number"]):
         out.append('#EXTINF:-1 tvg-id="%s" tvg-chno="%d" %s group-title="%s",%s\n%s/tv/%s.m3u8' % (k, c["number"], ('tvg-logo="%s/tv/logo/%s"' % (base, k)) if os.path.exists(data + "/logos/" + k) else "", "Persian" if c["group"] == "fa" else "World", c["name"].replace("\n", " "), base, k))
     return "\n".join(out) + "\n"
+
+def numbers(data):
+    """(number, name) as Jellyfin shows them -> channel"""
+    return {(str(c["number"]), c["name"]): k for k, c in json.load(open(data + "/tv.json"))["channels"].items()}
 
 def link(data, key):
     try: return json.load(open(data + "/tv.json"))["channels"][key]["url"]

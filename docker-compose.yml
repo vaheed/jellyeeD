@@ -65,4 +65,4 @@ services:
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
-    mem_limit: 200m
+    mem_limit: 512m   # up to 200 MB of it is live TV video, see customize/relay.py
