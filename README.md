@@ -159,3 +159,7 @@ To move to a new server: clone this repository, unpack the file in the folder, r
 ## Credits
 
 [Jellyfin](https://jellyfin.org), [iptv-org](https://github.com/iptv-org/iptv) and the [Vazirmatn](https://github.com/rastikerdar/vazirmatn) font (SIL Open Font License, in `customize/web/vazirmatn-OFL.txt`). This project is not part of Jellyfin.
+
+## License
+
+[MIT](LICENSE). The Vazirmatn font keeps its own license, the SIL Open Font License.
