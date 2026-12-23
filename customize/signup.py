@@ -197,10 +197,17 @@ def admin_page(tok):
     rows = ""
     for u in sorted((u for u in api("GET", "/Users") if not u["Policy"]["IsAdministrator"]), key=lambda u: -(info.get(u["Name"].lower(), ("", "", 0))[2])):
         i = info.get(u["Name"].lower(), ("", "", 0)); off = u["Policy"]["IsDisabled"]
-        rows += "<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>" % (e(u["Name"]), e(i[0]), e(i[1]), time.strftime("%Y-%m-%d", time.gmtime(i[2])) if i[2] else "", "Disabled" if off else "Active", btn("enable" if off else "disable", u["Id"], "Enable" if off else "Disable"))
+        rows += "<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>" % (e(u["Name"]), e(i[0]), e(i[1]), time.strftime("%Y-%m-%d", time.gmtime(i[2])) if i[2] else "", "Disabled" if off else "Active", btn("enable" if off else "disable", u["Id"], "Enable" if off else "Disable") + btn("password", u["Id"], "New password") + btn("delete", u["Id"], "Delete"))
     o = is_open()
-    return page("Signup admin", '<style>main{max-width:60rem}td form button{margin:0;padding:.5rem}.w{overflow-x:auto}table{border-collapse:collapse;width:100%%}td,th{text-align:left;padding:.5rem;border-bottom:1px solid #444}</style><p>Signup is <b>%s</b>.</p>%s<h2>Users</h2><div class="w"><table><tr><th>Username</th><th>Email</th><th>Mobile</th><th>Joined</th><th>Status</th><th>Action</th></tr>%s</table></div>%s' % (
+    return page("Signup admin", '<style>main{max-width:60rem}td form{display:inline-block;margin:.15rem}td form button{margin:0;padding:.5rem;width:auto}.w{overflow-x:auto}table{border-collapse:collapse;width:100%%}td,th{text-align:left;padding:.5rem;border-bottom:1px solid #444}</style><p>Signup is <b>%s</b>.</p>%s<h2>Users</h2><div class="w"><table><tr><th>Username</th><th>Email</th><th>Mobile</th><th>Joined</th><th>Status</th><th>Action</th></tr>%s</table></div>%s' % (
         "open" if o else "closed", btn("close" if o else "open", "", "Close signup" if o else "Open signup"), rows or '<tr><td colspan="6">No users yet.</td></tr>', btn("logout", "", "Log out")))
+
+def admin_ask(tok, do, u):
+    """Asks before something that cannot be undone. Pages have no scripts, so this is a page of its own."""
+    text, button = {"delete": ("The account, its watch history and its email and mobile number are removed. This cannot be undone.", "Delete user"),
+                    "password": ("The old password stops working and the user has to log in again on every device.", "Set new password")}[do]
+    return page(button, '<dl><dt>Username</dt><dd>%s</dd></dl><p>%s</p><form method="post" action="%s"><input type="hidden" name="t" value="%s"><input type="hidden" name="do" value="%s"><input type="hidden" name="id" value="%s"><input type="hidden" name="sure" value="1"><button%s>%s</button></form><a class="b g" href="%s">Cancel</a>' % (
+        html.escape(u["Name"]), text, A, tok, do, u["Id"], ' style="background:#b3261e"' if do == "delete" else "", button, A))
 
 class H(BaseHTTPRequestHandler):
     timeout = 15
@@ -228,6 +235,19 @@ class H(BaseHTTPRequestHandler):
             p = api("GET", "/Users/" + f["id"])["Policy"]
             if p["IsAdministrator"]: return self.send(403, page("Not allowed", ""))
             p["IsDisabled"] = do == "disable"; api("POST", "/Users/%s/Policy" % f["id"], p)
+        elif do in ("delete", "password") and re.match(r"^[0-9a-f]{32}\Z", f.get("id", "")):
+            u = api("GET", "/Users/" + f["id"])
+            if u["Policy"]["IsAdministrator"]: return self.send(403, page("Not allowed", ""))
+            if f.get("sure") != "1": return self.send(200, admin_ask(s[1], do, u))
+            if do == "password":
+                pw = password(); api("POST", "/Users/Password?userId=" + u["Id"], {"NewPw": pw})
+                return self.send(200, page("New password", '<p>Write this down now. It is shown only once.</p><dl><dt>Username</dt><dd>%s</dd><dt>Password</dt><dd>%s</dd></dl><a class="b" href="%s">Back to users</a>' % (html.escape(u["Name"]), pw, A)))
+            api("DELETE", "/Users/" + u["Id"])
+            c = db()
+            with c:
+                c.execute("delete from resets where email in (select email from signups where lower(username)=lower(?))", (u["Name"],))
+                c.execute("delete from signups where lower(username)=lower(?)", (u["Name"],))
+            c.close()
         self.go()
     def send(self, code, body):
         self.send_response(code)
