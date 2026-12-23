@@ -1,0 +1,331 @@
+"""Signup, forgot password and signup admin pages for Jellyfin. Listens on 127.0.0.1:18098 behind nginx."""
+import html, ipaddress, json, os, re, secrets, smtplib, sqlite3, ssl, sys, threading, time, unicodedata, urllib.error, urllib.parse, urllib.request
+from email.message import EmailMessage
+from email.utils import formatdate, make_msgid
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import livetv
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from socketserver import ThreadingMixIn
+API = "http://127.0.0.1:18097"
+DATA = os.environ.get("SIGNUP_DATA", "/data")
+HERE = os.path.dirname(os.path.abspath(__file__))
+KEY = open(DATA + "/jellyfin.key").read().strip()
+DB = DATA + "/signups.db"
+SITE = os.environ.get("SIGNUP_SITE", "https://jellyfin.example.com")
+TELEGRAM = os.environ.get("TELEGRAM", "").strip().lstrip("@")
+LOGIN_TEXT = os.environ.get("LOGIN_TEXT", "").strip() or "Welcome"
+PER_IP_HOUR, PER_DAY = 5, 200
+def per_hour(ip):
+    """5 for one visitor. While the router shows everybody as one private address, that address stands for all visitors."""
+    try: return 60 if ipaddress.ip_address(ip).is_private else PER_IP_HOUR
+    except ValueError: return PER_IP_HOUR
+RESERVED = {"jellyfin", "admin", "administrator", "root", "support", "emby"}
+LOCK = threading.Lock()
+
+def db():
+    c = sqlite3.connect(DB, timeout=20)
+    c.execute("create table if not exists signups(id integer primary key, created integer, email text unique, mobile text, username text, ip text)")
+    c.execute("create table if not exists settings(k text primary key, v text)")
+    c.execute("create table if not exists resets(created integer, email text, ip text)")
+    return c
+
+def is_open():
+    c = db()
+    try: r = c.execute("select v from settings where k='open'").fetchone(); return r is None or r[0] == "1"
+    finally: c.close()
+
+def api(method, path, body=None):
+    r = urllib.request.Request(API + path, method=method, data=None if body is None else json.dumps(body).encode(),
+        headers={"Authorization": 'MediaBrowser Token="%s"' % KEY, "Content-Type": "application/json"})
+    with urllib.request.urlopen(r, timeout=30) as x: d = x.read()
+    return json.loads(d.decode()) if d else None
+
+def password():
+    s = "".join(secrets.choice("bdfgkmnprstvz") + secrets.choice("aeiou") for _ in range(3))
+    return s + "".join(secrets.choice("23456789") for _ in range(4))
+
+def clean(form):
+    email = unicodedata.normalize("NFKC", form.get("email", "")).strip().lower()
+    mobile = "".join(str(unicodedata.digit(c)) if c.isdigit() else c for c in form.get("mobile", ""))
+    mobile = re.sub(r"[\s().-]", "", mobile)
+    if len(email) > 200 or not re.match(r"^[a-z0-9._%+-]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)+\Z", email): return None, "Please enter a correct email address."
+    if not re.match(r"^\+?[0-9]{8,15}\Z", mobile): return None, "Please enter a correct mobile number."
+    return (email, mobile), None
+
+def register(email, mobile, ip):
+    """Returns (username, password, error)."""
+    with LOCK:
+        c = db(); now = int(time.time())
+        try:
+            if not is_open(): return None, None, "Signup is closed."
+            if c.execute("select 1 from signups where email=?", (email,)).fetchone(): return None, None, "This email already has an account."
+            if c.execute("select count(*) from signups where ip=? and created>?", (ip, now - 3600)).fetchone()[0] >= per_hour(ip) or \
+               c.execute("select count(*) from signups where created>?", (now - 86400,)).fetchone()[0] >= PER_DAY: return None, None, "Too many signups right now. Please try again later."
+            base = re.sub(r"[^a-z0-9._-]", "", email.split("@")[0].split("+")[0]).strip("._-")[:30] or "user"
+            taken = {u["Name"].lower() for u in api("GET", "/Users")} | RESERVED
+            name, n = base, 1
+            while name in taken: n += 1; name = base + str(n)
+            pw = password(); user = api("POST", "/Users/New", {"Name": name, "Password": pw})
+            try:
+                p = user["Policy"]
+                p.update(IsAdministrator=False, IsHidden=True, EnableAllFolders=True, EnableRemoteAccess=True, EnableContentDeletion=False,
+                         EnableCollectionManagement=False, EnableSubtitleManagement=False, EnableLiveTvManagement=False, LoginAttemptsBeforeLockout=20, MaxActiveSessions=5)
+                api("POST", "/Users/%s/Policy" % user["Id"], p)
+                with c: c.execute("insert into signups(created,email,mobile,username,ip) values(?,?,?,?,?)", (now, email, mobile, name, ip))
+            except Exception:
+                api("DELETE", "/Users/%s" % user["Id"]); raise
+            return name, pw, None
+        finally: c.close()
+
+FA = {
+ "Apps": "برنامه‌ها", "Install the app, then enter this server address:": "برنامه را نصب کنید و این آدرس سرور را وارد کنید:",
+ "Android TV, Google TV": "اندروید تی‌وی و گوگل تی‌وی", "Android TV without Google Play (APK file)": "اندروید تی‌وی بدون گوگل پلی (فایل APK)",
+ "Apple TV, iPhone, iPad (Swiftfin)": "اپل تی‌وی، آیفون و آیپد (Swiftfin)", "Android phone and tablet": "گوشی و تبلت اندروید", "iPhone and iPad": "آیفون و آیپد",
+ "Easy login on TV": "ورود آسان در تلویزیون", "On the TV choose Quick Connect. Then on your phone log in here, open your user menu, choose Quick Connect and type the code from the TV.": "در تلویزیون گزینه Quick Connect را انتخاب کنید. بعد در گوشی وارد همین سایت شوید، منوی کاربر را باز کنید، «اتصال سریع» را بزنید و کد روی تلویزیون را وارد کنید.",
+ "Create account": "ساخت حساب", "Email": "ایمیل", "Mobile number": "شماره موبایل", "I already have an account": "حساب دارم، ورود",
+ "Account ready": "حساب شما آماده است", "Write these down now. The password is shown only once.": "این اطلاعات را همین حالا یادداشت کنید. رمز عبور فقط یک بار نمایش داده می‌شود.",
+ "Server": "سرور", "Username": "نام کاربری", "Password": "رمز عبور", "Go to login": "رفتن به صفحه ورود", "Back to login": "بازگشت به صفحه ورود",
+ "Signup is closed": "ثبت‌نام بسته است", "New accounts are not open right now.": "در حال حاضر ثبت‌نام جدید امکان‌پذیر نیست.", "Signup is closed.": "ثبت‌نام بسته است.",
+ "Forgot password": "فراموشی رمز عبور", "Enter the email you signed up with. We will send a new password to it.": "ایمیلی را که با آن ثبت‌نام کرده‌اید وارد کنید. رمز عبور جدید به آن فرستاده می‌شود.",
+ "Email is not ready yet. For a new password, message us on Telegram and send your email and mobile number by direct message.": "ارسال ایمیل هنوز آماده نیست. برای رمز عبور جدید در تلگرام به ما پیام دهید و ایمیل و شماره تماس خود را دایرکت کنید.",
+ "Email is not ready yet. For a new password, ask the person who runs this server.": "ارسال ایمیل هنوز آماده نیست. برای رمز عبور جدید با مدیر سرور تماس بگیرید.",
+ "Send new password": "ارسال رمز عبور جدید", "Check your email": "ایمیل خود را ببینید",
+ "If this email has an account, a new password is on its way. Look in the spam folder too.": "اگر این ایمیل حساب داشته باشد، رمز عبور جدید برای آن فرستاده می‌شود. پوشه اسپم را هم ببینید.",
+ "Please enter a correct email address.": "لطفاً یک ایمیل درست وارد کنید.", "Please enter a correct mobile number.": "لطفاً یک شماره موبایل درست وارد کنید.",
+ "This email already has an account.": "این ایمیل قبلاً حساب ساخته است.", "Too many signups right now. Please try again later.": "تعداد ثبت‌نام‌ها زیاد است. لطفاً بعداً دوباره امتحان کنید.",
+ "Too many requests right now. Please try again later.": "تعداد درخواست‌ها زیاد است. لطفاً بعداً دوباره امتحان کنید.", "Please fill in the form.": "لطفاً فرم را پر کنید.",
+ "Please use the form on this page.": "لطفاً از فرم همین صفحه استفاده کنید.", "Signup is not available right now. Please try again in a few minutes.": "ثبت‌نام در حال حاضر در دسترس نیست. چند دقیقه دیگر دوباره امتحان کنید.",
+ "The email could not be sent. Please try again later.": "ایمیل فرستاده نشد. لطفاً بعداً دوباره امتحان کنید.", "Your new password": "رمز عبور جدید شما", "Your new password is ready.": "رمز عبور جدید شما آماده است.",
+ "Your old password no longer works, and your devices need to log in again.": "رمز عبور قبلی دیگر کار نمی‌کند و باید در دستگاه‌های خود دوباره وارد شوید."}
+REQ = threading.local()  # .fa: this visitor chose Farsi
+def tr(s): return FA.get(s, s) if getattr(REQ, "fa", False) else s
+
+CSS = """@font-face{font-family:Vazirmatn;src:url(/custom/vazirmatn.woff2) format("woff2");font-weight:100 900;font-display:swap}:lang(fa),:lang(fa) input,:lang(fa) button{font-family:Vazirmatn,system-ui,sans-serif}body{margin:0;background:#101010;color:#eee;font-size:16px;line-height:1.5}html:lang(en) body{font-family:system-ui,sans-serif}main{max-width:22rem;margin:0 auto;padding:3rem 1rem}h1{font-size:1.5rem;font-weight:600}
+label{display:block;margin:1rem 0 .3rem}input[type=email],input[type=tel]{direction:ltr}.b.g{margin-top:.5rem;background:#424242}input{box-sizing:border-box;width:100%;padding:.75rem;font-size:1rem;color:#fff;background:#292929;border:1px solid #777;border-radius:4px}
+button,.b{display:block;box-sizing:border-box;width:100%;margin-top:1.5rem;padding:.8rem;font-size:1rem;font-weight:600;text-align:center;text-decoration:none;color:#fff;background:#00729c;border:0;border-radius:4px}
+:focus-visible{outline:3px solid #7fd4f5;outline-offset:2px}a{color:#7fd4f5}.e{padding:.7rem;border:1px solid #ff8a80;border-radius:4px;color:#ffb4ab}dt{color:#bbb}dd{direction:ltr;text-align:start;margin:0 0 1rem;font:600 1.4rem monospace;overflow-wrap:anywhere}"""
+
+def page(title, body, switch=None):
+    fa = getattr(REQ, "fa", False)
+    if switch: body = body + '<a class="b g" href="%s?lang=%s" lang="%s">%s</a>' % (switch, "en" if fa else "fa", "en" if fa else "fa", "English" if fa else "فارسی")
+    return ('<!doctype html><html lang="%s" dir="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>%s</title><style>%s</style></head><body><main><h1>%s</h1>%s</main></body></html>' % (
+        "fa" if fa else "en", "rtl" if fa else "ltr", tr(title), CSS, tr(title), body)).encode()
+
+def form(err="", email="", mobile=""):
+    e = html.escape
+    if not is_open(): return page("Signup is closed", '<p>%s</p><a class="b g" href="/web/">%s</a>' % (tr("New accounts are not open right now."), tr("Go to login")), "/signup")
+    return page("Create account", (('<p class="e" role="alert">%s</p>' % e(tr(err))) if err else "") +
+      '<form method="post" action="/signup"><label for="email">%s</label><input id="email" name="email" type="email" autocomplete="email" maxlength="200" required value="%s">'
+      '<label for="mobile">%s</label><input id="mobile" name="mobile" type="tel" autocomplete="tel" maxlength="25" required value="%s"><button>%s</button></form>'
+      '<a class="b g" href="/web/">%s</a>' % (tr("Email"), e(email, True), tr("Mobile number"), e(mobile, True), tr("Create account"), tr("I already have an account")), "/signup")
+
+MAIL = DATA + "/mail.json"
+F = "/forgot"
+
+def send_mail(to, subject, text):
+    m = json.load(open(MAIL)); e = EmailMessage()
+    e["From"] = "%s <%s>" % (m.get("name", "Live"), m["from"]); e["To"] = to; e["Subject"] = subject; e["Date"] = formatdate(); e["Message-ID"] = make_msgid(domain=m["from"].split("@")[1]); e.set_content(text)
+    ctx = ssl.create_default_context()
+    for left in (2, 1, 0):  # the line to the mail server sometimes drops while connecting
+        try:
+            if m["port"] == 465: s = smtplib.SMTP_SSL(m["host"], 465, timeout=8, context=ctx)
+            else: s = smtplib.SMTP(m["host"], m["port"], timeout=8); s.starttls(context=ctx)
+            break
+        except OSError:
+            if not left: raise
+            time.sleep(1)
+    with s: s.login(m["user"], m["password"]); s.send_message(e)
+
+def forgot(email, ip):
+    """Mails a new password. The visitor gets the same answer whether or not the email has an account."""
+    now = int(time.time())
+    with LOCK:
+        c = db()
+        try:
+            n = lambda q, *a: c.execute("select count(*) from resets where " + q, a).fetchone()[0]
+            if n("ip=? and created>?", ip, now - 3600) >= per_hour(ip) or n("created>?", now - 86400) >= 200: return "Too many requests right now. Please try again later."
+            quiet = n("email=? and created>?", email, now - 600) >= 1 or n("email=? and created>?", email, now - 86400) >= 3
+            with c: c.execute("delete from resets where created<?", (now - 172800,)); c.execute("insert into resets values(?,?,?)", (now, email, ip))
+            r = c.execute("select username from signups where email=?", (email,)).fetchone()
+        finally: c.close()
+    if quiet or not r: return None
+    u = next((u for u in api("GET", "/Users") if u["Name"].lower() == r[0].lower()), None)
+    if not u or u["Policy"]["IsAdministrator"] or u["Policy"]["IsDisabled"]: return None
+    pw = password()
+    # Mail first: if it cannot be sent, the old password keeps working.
+    send_mail(email, tr("Your new password"), "%s\n\n%s: %s\n%s: %s\n%s: %s\n\n%s\n" % (tr("Your new password is ready."), tr("Server"), SITE, tr("Username"), u["Name"], tr("Password"), pw, tr("Your old password no longer works, and your devices need to log in again.")))
+    api("POST", "/Users/Password?userId=" + u["Id"], {"NewPw": pw})
+
+def forgot_form(err="", email=""):
+    e = html.escape
+    if not os.path.exists(MAIL):
+        button = '<a class="b" href="https://t.me/%s"><bdi dir="ltr">Telegram: @%s</bdi></a>' % (e(TELEGRAM, True), e(TELEGRAM)) if TELEGRAM else ""
+        text = "Email is not ready yet. For a new password, message us on Telegram and send your email and mobile number by direct message." if TELEGRAM else "Email is not ready yet. For a new password, ask the person who runs this server."
+        return page("Forgot password", '<p>%s</p>%s<a class="b g" href="/web/">%s</a>' % (tr(text), button, tr("Back to login")), F)
+    return page("Forgot password", ('<p class="e" role="alert">%s</p>' % e(tr(err)) if err else "") + '<p>%s</p><form method="post" action="/forgot"><label for="email">%s</label><input id="email" name="email" type="email" autocomplete="email" maxlength="200" required value="%s"><button>%s</button></form><a class="b g" href="/web/">%s</a>' % (
+        tr("Enter the email you signed up with. We will send a new password to it."), tr("Email"), e(email, True), tr("Send new password"), tr("Back to login")), F)
+
+APPS = (("Android TV, Google TV", "https://play.google.com/store/apps/details?id=org.jellyfin.androidtv"), ("Android TV without Google Play (APK file)", "https://github.com/jellyfin/jellyfin-androidtv/releases/latest"),
+        ("Apple TV, iPhone, iPad (Swiftfin)", "https://apps.apple.com/app/swiftfin/id1604098728"), ("Android phone and tablet", "https://play.google.com/store/apps/details?id=org.jellyfin.mobile"), ("iPhone and iPad", "https://apps.apple.com/app/jellyfin-mobile/id1480192618"))
+
+def apps_page():
+    return page("Apps", '<p>%s</p><dl><dd>%s</dd></dl>%s<h2>%s</h2><p>%s</p><a class="b" href="/web/">%s</a>' % (tr("Install the app, then enter this server address:"), html.escape(SITE),
+        "".join('<a class="b g" href="%s">%s</a>' % (u, tr(n)) for n, u in APPS), tr("Easy login on TV"), tr("On the TV choose Quick Connect. Then on your phone log in here, open your user menu, choose Quick Connect and type the code from the TV."), tr("Back to login")), "/apps")
+
+SESSIONS = {}  # cookie -> (expires, form token)
+A = "/signup/admin"
+
+def check_admin(name, pw):
+    r = urllib.request.Request(API + "/Users/AuthenticateByName", data=json.dumps({"Username": name, "Pw": pw}).encode(),
+        headers={"Authorization": 'MediaBrowser Client="Signup admin", Device="Signup admin", DeviceId="signup-admin", Version="1"', "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(r, timeout=30) as x: d = json.loads(x.read().decode())
+    except urllib.error.HTTPError: return False
+    urllib.request.urlopen(urllib.request.Request(API + "/Sessions/Logout", data=b"", headers={"Authorization": 'MediaBrowser Token="%s"' % d["AccessToken"]}), timeout=30).close()
+    return d["User"]["Policy"]["IsAdministrator"]
+
+def admin_login(err=""):
+    return page("Signup admin", ('<p class="e" role="alert">%s</p>' % html.escape(err) if err else "") + '<form method="post" action="%s"><input type="hidden" name="do" value="login"><label for="u">Jellyfin admin username</label><input id="u" name="u" autocomplete="username" required>'
+      '<label for="p">Password</label><input id="p" name="p" type="password" autocomplete="current-password" required><button>Log in</button></form>' % A)
+
+def admin_page(tok):
+    e = html.escape; c = db()
+    try: info = {r[0].lower(): r[1:] for r in c.execute("select username,email,mobile,created from signups")}
+    finally: c.close()
+    btn = lambda do, uid, text: '<form method="post" action="%s"><input type="hidden" name="t" value="%s"><input type="hidden" name="do" value="%s"><input type="hidden" name="id" value="%s"><button>%s</button></form>' % (A, tok, do, uid, text)
+    rows = ""
+    for u in sorted((u for u in api("GET", "/Users") if not u["Policy"]["IsAdministrator"]), key=lambda u: -(info.get(u["Name"].lower(), ("", "", 0))[2])):
+        i = info.get(u["Name"].lower(), ("", "", 0)); off = u["Policy"]["IsDisabled"]
+        rows += "<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>" % (e(u["Name"]), e(i[0]), e(i[1]), time.strftime("%Y-%m-%d", time.gmtime(i[2])) if i[2] else "", "Disabled" if off else "Active", btn("enable" if off else "disable", u["Id"], "Enable" if off else "Disable"))
+    o = is_open()
+    return page("Signup admin", '<style>main{max-width:60rem}td form button{margin:0;padding:.5rem}.w{overflow-x:auto}table{border-collapse:collapse;width:100%%}td,th{text-align:left;padding:.5rem;border-bottom:1px solid #444}</style><p>Signup is <b>%s</b>.</p>%s<h2>Users</h2><div class="w"><table><tr><th>Username</th><th>Email</th><th>Mobile</th><th>Joined</th><th>Status</th><th>Action</th></tr>%s</table></div>%s' % (
+        "open" if o else "closed", btn("close" if o else "open", "", "Close signup" if o else "Open signup"), rows or '<tr><td colspan="6">No users yet.</td></tr>', btn("logout", "", "Log out")))
+
+class H(BaseHTTPRequestHandler):
+    timeout = 15
+    def session(self):
+        m = re.search(r"(?:^|; )sa=([\w-]+)", self.headers.get("Cookie", "")); v = SESSIONS.get(m.group(1)) if m else None
+        return (m.group(1), v[1]) if v and v[0] > time.time() else None
+    def go(self, cookie=None):
+        self.send_response(303); self.send_header("Location", A); self.send_header("Content-Length", "0"); self.send_header("Cache-Control", "no-store")
+        if cookie: self.send_header("Set-Cookie", "sa=%s; Path=%s; Max-Age=7200; HttpOnly; Secure; SameSite=Strict" % (cookie, A))
+        self.end_headers()
+    def admin(self, f):
+        s = self.session(); do = f.get("do")
+        if do == "login":
+            if not check_admin(f.get("u", ""), f.get("p", "")): return self.send(401, admin_login("Wrong username or password, or not an admin."))
+            now = time.time()
+            for k in [k for k, v in list(SESSIONS.items()) if v[0] < now]: SESSIONS.pop(k, None)
+            k = secrets.token_urlsafe(32); SESSIONS[k] = (now + 7200, secrets.token_urlsafe(32)); return self.go(k)
+        if not s or not secrets.compare_digest(s[1].encode(), f.get("t", "").encode()): return self.send(403, admin_login("Please log in again."))
+        if do == "logout": SESSIONS.pop(s[0], None)
+        elif do in ("open", "close"):
+            c = db()
+            with c: c.execute("insert or replace into settings values('open',?)", ("1" if do == "open" else "0",))
+            c.close()
+        elif do in ("enable", "disable") and re.match(r"^[0-9a-f]{32}\Z", f.get("id", "")):
+            p = api("GET", "/Users/" + f["id"])["Policy"]
+            if p["IsAdministrator"]: return self.send(403, page("Not allowed", ""))
+            p["IsDisabled"] = do == "disable"; api("POST", "/Users/%s/Policy" % f["id"], p)
+        self.go()
+    def send(self, code, body):
+        self.send_response(code)
+        for k, v in (("Content-Type", "text/html; charset=utf-8"), ("Content-Length", str(len(body))), ("Cache-Control", "no-store"), ("X-Frame-Options", "DENY"), ("Referrer-Policy", "no-referrer"),
+                     ("Content-Security-Policy", "default-src 'none'; font-src 'self'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")): self.send_header(k, v)
+        if self.new_lang: self.send_header("Set-Cookie", "lang=%s; Path=/; Max-Age=31536000; Secure; SameSite=Lax" % self.new_lang)
+        self.end_headers(); self.wfile.write(body)
+    def language(self):
+        """English unless the visitor chose Farsi (?lang=fa, remembered in the lang cookie). The admin page stays English."""
+        path, _, query = self.path.partition("?"); q = urllib.parse.parse_qs(query).get("lang", [""])[0]
+        self.new_lang = q if q in ("fa", "en") else None
+        REQ.fa = path != A and (self.new_lang or ("fa" if re.search(r"(?:^|; )lang=fa(?:;|$)", self.headers.get("Cookie", "")) else "en")) == "fa"
+    def do_GET(self):
+        self.language()
+        p = self.path.split("?")[0]
+        if p == "/apps": return self.send(200, apps_page())
+        if p.startswith("/tv/"):  # only Jellyfin on this server asks for these
+            try: body = livetv.m3u(DATA, "http://127.0.0.1:18098").encode() if p == "/tv/channels.m3u" else None
+            except OSError: body = b"#EXTM3U\n"
+            kind = "application/x-mpegurl"
+            if p.startswith("/tv/logo/"): body = livetv.logo(DATA, p[9:]); kind = "image/png" if body and body[:1] == b"\x89" else "image/webp" if body and body[8:12] == b"WEBP" else "image/jpeg"
+            to = None if body else livetv.link(DATA, p[4:-5])
+            if to: to, body = livetv.play(to); body = body and body.encode()
+            self.send_response(200 if body else 302 if to else 404)
+            if to: self.send_header("Location", to)
+            self.send_header("Content-Type", kind); self.send_header("Content-Length", str(len(body or b""))); self.end_headers(); return self.wfile.write(body or b"")
+        if self.path.split("?")[0] == F: return self.send(200, forgot_form())
+        if self.path.split("?")[0] == A:
+            s = self.session()
+            try: return self.send(200, admin_page(s[1]) if s else admin_login())
+            except (OSError, ValueError): return self.send(503, page("Not available", "<p>Jellyfin is not answering. Try again in a minute.</p>"))
+        self.send(200, form()) if self.path.split("?")[0] == "/signup" else self.send(404, page("Not found", ""))
+    def do_HEAD(self): self.do_GET()
+    def do_POST(self):
+        self.language()
+        try: n = int(self.headers.get("Content-Length", "0"))
+        except ValueError: n = -1
+        if self.path not in ("/signup", A, F) or not 0 < n <= 4096: return self.send(400, form("Please fill in the form."))
+        f = dict(urllib.parse.parse_qsl(self.rfile.read(n).decode("utf-8", "replace")))
+        if self.headers.get("Sec-Fetch-Site", "same-origin") not in ("same-origin", "none"): return self.send(403, form("Please use the form on this page."))
+        if self.path == A:
+            try: return self.admin(f)
+            except (OSError, ValueError): return self.send(503, page("Not available", "<p>Jellyfin is not answering. Try again in a minute.</p>"))
+        if self.path == F:
+            if not os.path.exists(MAIL): return self.send(503, forgot_form())
+            e = unicodedata.normalize("NFKC", f.get("email", "")).strip().lower()
+            if len(e) > 200 or not re.match(r"^[a-z0-9._%+-]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)+\Z", e): return self.send(400, forgot_form("Please enter a correct email address."))
+            try: err = forgot(e, self.headers.get("X-Real-IP", "?"))
+            except Exception as x:
+                print("password mail failed:", type(x).__name__, getattr(x, "code", getattr(x, "smtp_code", "")), flush=True)
+                return self.send(503, forgot_form("The email could not be sent. Please try again later.", e))
+            if err: return self.send(400, forgot_form(err, e))
+            return self.send(200, page("Check your email", '<p>%s</p><a class="b" href="/web/">%s</a>' % (tr("If this email has an account, a new password is on its way. Look in the spam folder too."), tr("Go to login"))))
+        ok, err = clean(f)
+        if not err:
+            try: name, pw, err = register(ok[0], ok[1], self.headers.get("X-Real-IP", "?"))
+            except Exception as x:
+                print("signup failed:", type(x).__name__, getattr(x, "code", ""), flush=True)
+                return self.send(503, form("Signup is not available right now. Please try again in a few minutes.", f.get("email", ""), f.get("mobile", "")))
+        if err: return self.send(400, form(err, f.get("email", ""), f.get("mobile", "")))
+        self.send(200, page("Account ready", '<p>%s</p><dl><dt>%s</dt><dd>%s</dd><dt>%s</dt><dd>%s</dd><dt>%s</dt><dd>%s</dd></dl><a class="b" href="/web/">%s</a>' % (tr("Write these down now. The password is shown only once."), tr("Server"), html.escape(SITE), tr("Username"), html.escape(name), tr("Password"), pw, tr("Go to login"))))
+    def log_message(self, *a): pass
+
+class S(ThreadingMixIn, HTTPServer): daemon_threads = True
+def login_page():
+    """Puts login.txt and login.css on Jellyfin's login page each time this container starts."""
+    read = lambda n: open(os.path.join(HERE, n), encoding="utf-8").read()
+    for _ in range(360):
+        try:
+            b = api("GET", "/System/Configuration/branding"); new = dict(b, LoginDisclaimer=read("login.txt").strip().replace("{SITE}", SITE).replace("{LOGIN_TEXT}", LOGIN_TEXT), CustomCss=read("login.css"))
+            if new != b: api("POST", "/System/Configuration/Branding", new)
+            return print("login page ready", flush=True)
+        except (OSError, ValueError): time.sleep(5)
+
+def refresh_guide():
+    t = next(t for t in api("GET", "/ScheduledTasks") if t["Key"] == "RefreshGuide")
+    if t["State"] == "Idle": api("POST", "/ScheduledTasks/Running/" + t["Id"])
+
+def live_tv():
+    """Every 6 hours: test the channels, save the working ones, tell Jellyfin when the list changed."""
+    f = DATA + "/tv.json"
+    while True:
+        try: wait = livetv.EVERY - (time.time() - max(os.path.getmtime(f), 0)) if os.path.getmtime(f) > os.path.getmtime(HERE + "/tv-channels.txt") else 0
+        except OSError: wait = 0
+        try:
+            if wait > 0: changed = False
+            else: changed, n, ch = livetv.build(DATA, HERE + "/tv-channels.txt"); wait = livetv.EVERY; print("live tv: %d of %d channels work" % (len(ch), n), flush=True)
+            hosts = api("GET", "/System/Configuration/livetv")["TunerHosts"]
+            if not any(h["Url"] == TUNER for h in hosts):
+                api("POST", "/LiveTv/TunerHosts", {"Type": "m3u", "Url": TUNER, "FriendlyName": "Live TV", "TunerCount": 0, "UserAgent": livetv.UA, "AllowHWTranscoding": True, "AllowStreamSharing": True, "EnableStreamLooping": False, "IgnoreDts": True}); changed = True
+            if changed: refresh_guide()
+            if livetv.logos(DATA): refresh_guide()
+        except Exception as x: print("live tv:", type(x).__name__, x, flush=True); wait = 600
+        time.sleep(max(wait, 60))
+
+TUNER = "http://127.0.0.1:18098/tv/channels.m3u"
+
+if __name__ == "__main__":
+    db().close()
+    threading.Thread(target=live_tv, daemon=True).start()
+    threading.Thread(target=login_page, daemon=True).start()
+    S(("127.0.0.1", 18098), H).serve_forever()
