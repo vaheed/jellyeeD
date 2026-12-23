@@ -4,7 +4,7 @@ A ready-to-run [Jellyfin](https://jellyfin.org) server in one folder. Jellyfin i
 
 **What it adds**
 
-- Signup page with email and mobile number, and an admin page to disable users or close signup
+- Signup page with email and mobile number, and an admin page to disable or delete users, set a new password or close signup
 - Forgot password by email
 - Farsi and English, right-to-left pages and the Vazirmatn font
 - Own login page text, buttons and colors
@@ -161,7 +161,7 @@ To move to a new server: clone this repository, unpack the file in the folder, r
 
 ## Good to know
 
-- Signup admin is at `https://your-domain/signup/admin`. Log in with a Jellyfin admin account.
+- Signup admin is at `https://your-domain/signup/admin`. Log in with a Jellyfin admin account. Existing passwords cannot be shown, because Jellyfin does not store them in readable form. **New password** sets a new one and shows it once.
 - Signup allows 5 new accounts per visitor address each hour and 200 per day. If your router replaces visitor addresses with its own, all visitors share a limit of 60 per hour.
 - Jellyfin's own Forgot Password is blocked in nginx. Keep it blocked.
 
