@@ -3,7 +3,7 @@
   <EncodingThreadCount>-1</EncodingThreadCount>
   <EnableFallbackFont>false</EnableFallbackFont>
   <EnableAudioVbr>false</EnableAudioVbr>
-  <DownMixAudioBoost>3</DownMixAudioBoost>
+  <DownMixAudioBoost>2</DownMixAudioBoost>
   <DownMixStereoAlgorithm>None</DownMixStereoAlgorithm>
   <MaxMuxingQueueSize>2048</MaxMuxingQueueSize>
   <EnableThrottling>true</EnableThrottling>
@@ -25,7 +25,7 @@
   <TonemappingParam>0</TonemappingParam>
   <VppTonemappingBrightness>16</VppTonemappingBrightness>
   <VppTonemappingContrast>1</VppTonemappingContrast>
-  <H264Crf>23</H264Crf>
+  <H264Crf>20</H264Crf>
   <H265Crf>28</H265Crf>
   <EncoderPreset>veryfast</EncoderPreset>
   <DeinterlaceDoubleRate>false</DeinterlaceDoubleRate>
