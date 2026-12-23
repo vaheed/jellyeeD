@@ -1,0 +1,161 @@
+# jellyeeD: Jellyfin with signup, Farsi and safe upgrades
+
+A ready-to-run [Jellyfin](https://jellyfin.org) server in one folder. Jellyfin itself is the official image and is never modified, so you can upgrade it at any time and keep every customization.
+
+**What it adds**
+
+- Signup page with email and mobile number, and an admin page to disable users or close signup
+- Forgot password by email
+- Farsi and English, right-to-left pages and the Vazirmatn font
+- Own login page text, buttons and colors
+- Apps page with the server address and links to the TV and phone apps
+- Live TV from the public [iptv-org](https://github.com/iptv-org/iptv) list, tested every 6 hours so only working channels stay
+- HTTPS through nginx, with Jellyfin's own password reset page blocked
+- Upgrade with one command, with a backup and an automatic way back
+- Playback settings for a server without a graphics card
+
+## How it works
+
+| Container | What it does | Listens on |
+|---|---|---|
+| `nginx` | HTTPS, and adds one script to Jellyfin's web page | 80, 443, 8096, 8920 |
+| `jellyfin` | The official Jellyfin image | 127.0.0.1:18097 |
+| `customize` | Signup, forgot password, login page, live TV list | 127.0.0.1:18098 |
+
+## Files
+
+| Path | What it is |
+|---|---|
+| `.env` | Your settings. Private, made from `.env.example` |
+| `docker-compose.yml` | The three containers |
+| `install.sh`, `upgrade.sh` | Install, and upgrade Jellyfin |
+| `config/` | First settings for a new Jellyfin: network and playback |
+| `customize/` | Signup, languages, font, login page look, live TV |
+| `nginx/` | Addresses, HTTPS, blocked paths |
+| `host/` | Start at boot, and optional network tuning |
+| `data/`, `backups/` | Users, passwords, posters, database. Private |
+
+## Install
+
+You need a Linux server with Docker and Docker Compose v2, a domain name that points to it, and free ports 80, 443, 8096 and 8920.
+
+1. Get the files and make your settings:
+
+       git clone https://github.com/vaheed/jellyeeD.git /opt/jellyfin
+       cd /opt/jellyfin
+       cp .env.example .env
+       nano .env
+
+2. Get a certificate (see [Certificate](#certificate)).
+3. Run `./install.sh`. It starts Jellyfin for the server itself only, so nobody else can take the admin account.
+4. On your computer run `ssh -L 18097:127.0.0.1:18097 root@your-server`, open http://127.0.0.1:18097 and finish the setup.
+5. In Jellyfin open Dashboard, API Keys, and make a key named `signup`. Paste it into `install.sh`. If you closed it, run it again.
+
+`install.sh` is safe to run again. It does not replace your data, settings or channel list.
+
+### Certificate
+
+With [certbot](https://certbot.eff.org), before nginx runs for the first time:
+
+    certbot certonly --standalone -d jellyfin.example.com \
+      --pre-hook "docker stop nginx || true" --post-hook "docker start nginx || true"
+
+Certbot remembers the two commands and uses them for each renewal. nginx stops for a few seconds while a certificate is renewed.
+
+### Movies on a network share
+
+Mount the share on the server, for example in `/etc/fstab`, and keep the password in a separate file that only root can read:
+
+    //nas.example.com/media  /media  cifs  credentials=/root/.smb-media,ro,_netdev,nofail  0  0
+
+Set `MEDIA_CHECK` in `.env` to a folder inside the share. Jellyfin waits until it exists, because a library scan without the share would remove every movie.
+
+## Upgrade
+
+**Jellyfin.** Find the newest version in the [releases](https://github.com/jellyfin/jellyfin/releases), then:
+
+    ./upgrade.sh 12.5
+
+It downloads the version, makes a backup, starts the new version and checks it. If it does not start, the old version and its data come back. Then check the New account button, the فارسی button, one login and one movie. Delete old files in `backups/` when the disk gets full.
+
+**These customizations.**
+
+    git pull
+    docker compose up -d --build
+    docker compose restart customize nginx
+
+## Customize
+
+| Change | File | Then run |
+|---|---|---|
+| Domain, media folder, login text, Telegram name | `.env` | `docker compose up -d` |
+| Texts of signup and forgot password (English and Farsi) | `customize/signup.py` | `docker compose restart customize` |
+| Buttons and colors of the login page | `customize/login.txt`, `customize/login.css` | `docker compose restart customize` |
+| Links on the Apps page | `customize/signup.py` | `docker compose restart customize` |
+| Live TV channels: order, add, hide | `customize/tv-channels.txt` | `docker compose restart customize` |
+| Farsi button and font | `customize/web/` | nothing, refresh the page |
+| nginx | `nginx/` | `docker compose restart nginx` |
+
+`{SITE}` and `{LOGIN_TEXT}` in `login.txt` are filled in from `.env`. Login text and CSS typed in the Jellyfin dashboard are replaced by these files when `customize` starts.
+
+To add another language, add a word list like `FA` in `customize/signup.py` and the matching words in `customize/web/live.js`.
+
+### Password emails
+
+    docker compose exec customize python setup-mail.py
+
+It asks for a mailbox, sends a test email, and saves it only if the test works. For Gmail use an App password. Until this is done, the Forgot password page asks people to contact you.
+
+### Live TV
+
+To hide a channel, put its id under `[hide]` in `customize/tv-channels.txt`. The ids are in `data/signup/tv.json`. A channel disappears after three failed checks and comes back by itself. There is no TV guide. Every viewer uses the server's internet connection, about 1 to 3 GB per hour. Check that you may show these channels in your country. To turn live TV off for a user, use Users in the Jellyfin dashboard.
+
+## Playback settings
+
+`config/encoding.xml` is for a server that converts video with the processor only:
+
+| Setting | Value | Why |
+|---|---|---|
+| Encoder preset | veryfast | Almost the quality of medium for less processor time |
+| H.264 CRF | 23 | Good quality at a moderate bitrate |
+| Tone mapping | on | Right colors when HDR is shown on a normal screen |
+| Throttling, delete old segments | on | Saves processor time and disk space |
+
+On a 16-core Xeon E5-2670 (2012), 8 conversions from 1080p HEVC to H.264 at the same time ran at 1.1 times real time or better. With an Intel, AMD or NVIDIA graphics card, give it to the `jellyfin` container and turn on hardware acceleration in Dashboard, Playback.
+
+The files in `config/` are used only for a new installation. Later, change settings in the Jellyfin dashboard.
+
+Optional, for viewers far away (BBR and larger network buffers):
+
+    cp host/90-jellyfin-streaming.conf /etc/sysctl.d/
+    sysctl --system
+
+## Backup
+
+This repository has the setup, **not** your users or passwords. Also back up `.env`, `customize/tv-channels.txt`, `data/` and `/etc/letsencrypt`, and keep that copy private:
+
+    systemctl stop jellyfin
+    (umask 077; tar czf /root/jellyfin-private.tar.gz --exclude=data/cache .env customize/tv-channels.txt data)
+    systemctl start jellyfin
+
+To move to a new server: clone this repository, unpack the file in the folder, restore the certificate and run `./install.sh`.
+
+## Keep it private
+
+`.gitignore` ignores everything except a short list of files. A new file in the main folder stays private until you add it there. Before a commit, look at `git status` and `git diff --cached`.
+
+## Useful commands
+
+    systemctl restart jellyfin          # all three
+    docker compose ps
+    docker compose logs --tail 50 jellyfin
+
+## Good to know
+
+- Signup admin is at `https://your-domain/signup/admin`. Log in with a Jellyfin admin account.
+- Signup allows 5 new accounts per visitor address each hour and 200 per day. If your router replaces visitor addresses with its own, all visitors share a limit of 60 per hour.
+- Jellyfin's own Forgot Password is blocked in nginx. Keep it blocked.
+
+## Credits
+
+[Jellyfin](https://jellyfin.org), [iptv-org](https://github.com/iptv-org/iptv) and the [Vazirmatn](https://github.com/rastikerdar/vazirmatn) font (SIL Open Font License, in `customize/web/vazirmatn-OFL.txt`). This project is not part of Jellyfin.
