@@ -1,0 +1,9 @@
+/* Login page: own buttons in place of Quick Connect and Forgot Password */
+#loginPage .btnQuick, #loginPage .btnForgotPassword { display: none !important; }
+#loginPage .readOnlyContent { display: flex; flex-direction: column; }
+#loginPage .loginDisclaimerContainer, #loginPage .loginDisclaimer { display: contents; }
+#loginPage .liveLang { order: -1; }
+#loginPage .loginDisclaimer p { order: 2; text-align: center; margin: 1.5em 0 0; }
+#loginPage .loginDisclaimer p:not(:first-child) { order: -2; margin: 0; }
+#loginPage .loginDisclaimer p:not(:first-child) a, #loginPage .liveLang { display: block; box-sizing: border-box; width: 100%; margin: .25em 0; padding: .9em 1em; border-radius: .2em; background: #424242; color: #fff; font-weight: 600; text-align: center; text-decoration: none; border: 0; font-size: inherit; line-height: 1.35; cursor: pointer; }
+#loginPage .loginDisclaimer p:not(:first-child) a:hover, #loginPage .liveLang:hover, #loginPage .liveLang:focus, #loginPage .loginDisclaimer p:not(:first-child) a:focus { background: #5a5a5a; }
