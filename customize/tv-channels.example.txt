@@ -1,0 +1,64 @@
+# Copy to tv-channels.txt (install.sh does it). tv-channels.txt is yours and git ignores it.
+# Live TV channels. After a change: docker compose restart customize
+# [persian]  shown first, in this order. Every other working Persian channel follows by itself.
+# [world]    Name | channel id from iptv-org.github.io, or id@feed, or a direct .m3u8 address
+# [hide]     channel ids that must not be shown
+[persian]
+BBCPersian.uk
+VoATVPersian.us
+MBCPersia.ae
+PMC.ae
+PMCRoyale.ae
+[world]
+BBC News | BBCNews.uk
+Al Jazeera English | AlJazeera.qa@English
+France 24 English | France24.fr@English
+DW English | https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8
+Euronews English | EuronewsEnglish.fr
+TRT World | https://tv-trtworld.medya.trt.com.tr/master.m3u8
+CNA | CNA.sg
+NHK World Japan | NHKWorldJapan.jp
+Arirang | ArirangTV.kr
+CGTN | CGTN.cn
+ABC News Live | ABCNewsLive.us
+NBC News NOW | NBCNewsNOW.us
+LiveNOW from FOX | LiveNOWfromFOX.us
+Scripps News | ScrippsNews.us
+Reuters TV | ReutersTV.us
+Bloomberg TV | BloombergTV.us
+Bloomberg Originals | BloombergOriginals.us
+Africanews | AfricanewsEnglish.fr
+WION | WION.in
+NDTV 24x7 | NDTV24x7.in
+Red Bull TV | RedBullTV.at
+Real Madrid TV | RealMadridTV.es
+FIFA+ Women | FIFAPlusWomen.uk
+World Poker Tour | WorldPokerTour.us
+Outside TV | OutsideTV.us
+Love Nature | LoveNature.ca
+WildEarth | WildEarth.za
+InWonder | InWonder.nl
+CGTN Documentary | CGTNDocumentary.cn
+FashionTV | FashionTVParisLOriginal.fr
+Trace Urban | TraceUrban.fr
+Deluxe Music | DeluxeMusic.de
+Tastemade | Tastemade.us
+FilmRise Classic TV | FilmRiseClassicTV.us
+FilmRise Western | FilmRiseWestern.us
+FilmRise Forensic Files | FilmRiseForensicFiles.us
+PBS Kids | PBSKids.us
+TRT 1 | TRT1.tr
+TRT Haber | TRTHaber.tr
+TRT Spor | TRTSpor.tr
+TRT Belgesel | TRTBelgesel.tr
+TRT Cocuk | TRTCocuk.tr
+TRT Muzik | TRTMuzik.tr
+Al Jazeera Arabic | AlJazeera.qa@Arabic
+Sky News Arabia | SkyNewsArabia.ae
+BBC Arabic | BBCArabic.uk
+France 24 Arabic | France24.fr@Arabic
+MBC 1 | MBC1.ae
+Rudaw | RudawTV.iq
+Kurdistan 24 | Kurdistan24.iq
+Rai News 24 | RaiNews24.it
+[hide]
