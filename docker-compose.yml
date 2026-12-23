@@ -1,0 +1,68 @@
+# Your settings are in .env.   Start, stop, restart:  systemctl start|stop|restart jellyfin     Upgrade:  ./upgrade.sh 12.5
+name: jellyfin
+services:
+
+  # Public door: HTTPS, blocked attack paths, Farsi button. Settings: ./nginx
+  nginx:
+    image: nginx:1.28-alpine
+    container_name: nginx
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      SITE_HOST: ${SITE_HOST:?set it in .env}
+      CERT_NAME: ${CERT_NAME:?set it in .env}
+      CDN_HOST: ${CDN_HOST:-}
+      NGINX_ENVSUBST_FILTER: ^(SITE_HOST|CERT_NAME|CDN_HOST)$$
+    volumes:
+      - ./nginx/jellyfin.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./nginx/media-proxy.conf:/etc/nginx/media-proxy.conf:ro
+      - ./customize/web:/customize:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - /var/www/certbot:/var/www/certbot:ro
+
+  # Listens on 127.0.0.1:18097. Data: ./data/jellyfin
+  jellyfin:
+    image: jellyfin/jellyfin:${JELLYFIN_VERSION:?set it in .env}
+    container_name: jellyfin
+    network_mode: host
+    user: "${JELLYFIN_UID:-998}:${JELLYFIN_UID:-998}"
+    restart: unless-stopped
+    # Waits for the media disk or share. Without it, a library scan would remove every movie.
+    entrypoint: ["/bin/sh", "-c", "until [ -d '${MEDIA_CHECK:?set it in .env}' ]; do echo waiting for media; sleep 5; done; exec /jellyfin/jellyfin"]
+    environment:
+      HEALTHCHECK_URL: http://127.0.0.1:18097/health
+    volumes:
+      - ./data/jellyfin:/config
+      - ./data/cache:/cache
+      - type: bind
+        source: ${MEDIA_PATH:?set it in .env}
+        target: ${MEDIA_PATH}
+        read_only: true
+        bind: { propagation: rslave }
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: ${JELLYFIN_MEMORY:-6g}
+    cpu_shares: 512
+    stop_grace_period: 45s
+
+  # Signup, forgot password, signup admin, login page look. Everything is in ./customize. Listens on 127.0.0.1:18098
+  customize:
+    build:
+      context: ./customize
+      network: host
+    image: jellyfin-customize
+    container_name: customize
+    network_mode: host
+    user: "${SIGNUP_UID:-997}:${SIGNUP_UID:-997}"
+    environment:
+      SIGNUP_SITE: https://${SITE_HOST}
+      TELEGRAM: ${TELEGRAM:-}
+      LOGIN_TEXT: ${LOGIN_TEXT:-}
+    restart: unless-stopped
+    volumes:
+      - ./customize:/customize:ro
+      - ./data/signup:/data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 200m
