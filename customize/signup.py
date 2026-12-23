@@ -160,7 +160,7 @@ def forgot(email, ip):
 def forgot_form(err="", email=""):
     e = html.escape
     if not os.path.exists(MAIL):
-        button = '<a class="b" href="https://t.me/%s"><bdi dir="ltr">Telegram: @%s</bdi></a>' % (e(TELEGRAM, True), e(TELEGRAM)) if TELEGRAM else ""
+        button = '<a class="b" href="https://t.me/%s?direct"><bdi dir="ltr">Telegram: @%s</bdi></a>' % (e(TELEGRAM, True), e(TELEGRAM)) if TELEGRAM else ""
         text = "Email is not ready yet. For a new password, message us on Telegram and send your email and mobile number by direct message." if TELEGRAM else "Email is not ready yet. For a new password, ask the person who runs this server."
         return page("Forgot password", '<p>%s</p>%s<a class="b g" href="/web/">%s</a>' % (tr(text), button, tr("Back to login")), F)
     return page("Forgot password", ('<p class="e" role="alert">%s</p>' % e(tr(err)) if err else "") + '<p>%s</p><form method="post" action="/forgot"><label for="email">%s</label><input id="email" name="email" type="email" autocomplete="email" maxlength="200" required value="%s"><button>%s</button></form><a class="b g" href="/web/">%s</a>' % (
