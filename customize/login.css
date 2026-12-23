@@ -7,3 +7,11 @@
 #loginPage .loginDisclaimer p:not(:first-child) { order: -2; margin: 0; }
 #loginPage .loginDisclaimer p:not(:first-child) a, #loginPage .liveLang { display: block; box-sizing: border-box; width: 100%; margin: .25em 0; padding: .9em 1em; border-radius: .2em; background: #424242; color: #fff; font-weight: 600; text-align: center; text-decoration: none; border: 0; font-size: inherit; line-height: 1.35; cursor: pointer; }
 #loginPage .loginDisclaimer p:not(:first-child) a:hover, #loginPage .liveLang:hover, #loginPage .liveLang:focus, #loginPage .loginDisclaimer p:not(:first-child) a:focus { background: #5a5a5a; }
+/* Wallpapers behind the login form (web/live.js), darkened so that the text stays readable */
+#loginPage { isolation: isolate; }
+#loginPage .liveWall { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: #101010; }
+#loginPage .liveWall div { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0; transition: opacity 1.5s; }
+#loginPage .liveWall div.on { opacity: 1; }
+#loginPage .liveWall::after { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, .65); }
+@media (prefers-reduced-motion: reduce) { #loginPage .liveWall div { transition: none; } }
+#loginPage .emby-input { background: rgba(16, 16, 16, .8); }

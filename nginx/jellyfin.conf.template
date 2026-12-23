@@ -55,6 +55,7 @@ server {
     # Adds /custom/live.js to Jellyfin's page (language choice). Nothing inside Jellyfin is changed, so upgrades keep it.
     location = /custom/vazirmatn.woff2 { alias /customize/vazirmatn.woff2; default_type font/woff2; types { } add_header Cache-Control "public, max-age=2592000"; }
     location = /custom/live.js { alias /customize/live.js; default_type application/javascript; add_header Cache-Control no-cache; }
+    location = /custom/wallpapers.json { proxy_pass http://127.0.0.1:18098; include /etc/nginx/media-proxy.conf; }
     location = /web/ { proxy_pass http://127.0.0.1:18097; include /etc/nginx/media-proxy.conf; proxy_set_header Accept-Encoding ""; proxy_set_header If-None-Match ""; proxy_set_header If-Modified-Since ""; sub_filter '<head>' '<head><script src="/custom/live.js"></script>'; sub_filter_once on; }
     location = /web/index.html { proxy_pass http://127.0.0.1:18097; include /etc/nginx/media-proxy.conf; proxy_set_header Accept-Encoding ""; proxy_set_header If-None-Match ""; proxy_set_header If-Modified-Since ""; sub_filter '<head>' '<head><script src="/custom/live.js"></script>'; sub_filter_once on; }
 

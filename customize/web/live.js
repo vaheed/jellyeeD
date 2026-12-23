@@ -9,8 +9,30 @@
     (fa ? 'html,body,body *:not(.material-icons):not([class*="material-icons"]):not([class*="material-symbols"]){font-family:Vazirmatn,"Noto Sans",sans-serif!important}' : "");
   document.head.appendChild(css);
   var words = fa ? { signup: "ساخت حساب جدید", forgot: "فراموشی رمز عبور", apps: "برنامه‌های موبایل و تلویزیون" } : { signup: "New account", forgot: "Forgot password", apps: "TV and phone apps" };
+  /* Login page background: wallpapers of the latest TV shows, a new one every 30 seconds. It lives inside the login page,
+     so it goes away after login, and nothing is loaded while the page or the browser tab is hidden. */
+  var EVERY = 30000, papers = null, next = 0;
+  function show(box) {
+    if (!papers.length) return;
+    var width = Math.min(1920, Math.ceil(Math.max(innerWidth, innerHeight * 16 / 9) * Math.min(devicePixelRatio || 1, 2) / 320) * 320);
+    var picture = new Image();
+    picture.onload = function () {
+      var layer = document.createElement("div"); layer.style.backgroundImage = 'url("' + picture.src + '")';
+      box.appendChild(layer); layer.offsetWidth; layer.className = "on";
+      setTimeout(function () { while (box.children.length > 1) box.removeChild(box.firstChild); }, 2000);
+    };
+    picture.src = papers[next++ % papers.length] + "&maxWidth=" + width;
+  }
+  function wallpaper(page) {
+    if (page.querySelector(".liveWall")) return;
+    var box = document.createElement("div"); box.className = "liveWall"; box.setAttribute("aria-hidden", "true"); page.insertBefore(box, page.firstChild);
+    var start = function () { show(box); setInterval(function () { if (!document.hidden && box.offsetWidth) show(box); }, EVERY); };
+    if (papers) return start();
+    fetch("/custom/wallpapers.json").then(function (r) { return r.json(); }).then(function (list) { papers = list; start(); }).catch(function () {});
+  }
   function update() {
     var page = document.getElementById("loginPage");
+    if (page) wallpaper(page);
     var box = page && page.querySelector(".readOnlyContent");
     if (!box) return;
     ["signup", "forgot", "apps"].forEach(function (name) {

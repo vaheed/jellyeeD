@@ -275,6 +275,10 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         self.language()
         p = self.path.split("?")[0]
+        if p == "/custom/wallpapers.json":
+            body = wallpapers(); self.send_response(200)
+            for k, v in (("Content-Type", "application/json"), ("Content-Length", str(len(body))), ("Cache-Control", "public, max-age=300")): self.send_header(k, v)
+            self.end_headers(); return self.wfile.write(body)
         if p == "/apps": return self.send(200, apps_page())
         if p.startswith("/tv/"):  # only Jellyfin on this server asks for these
             try: body = livetv.m3u(DATA, "http://127.0.0.1:18098").encode() if p == "/tv/channels.m3u" else None
@@ -335,6 +339,17 @@ def login_page():
             if new != b: api("POST", "/System/Configuration/Branding", new)
             return print("login page ready", flush=True)
         except (OSError, ValueError): time.sleep(5)
+
+WALLPAPERS = {"at": 0, "list": []}
+def wallpapers():
+    """Addresses of the wallpapers of the TV shows that got new episodes last. The login page shows them (web/live.js)."""
+    if time.time() - WALLPAPERS["at"] > 600:
+        WALLPAPERS["at"] = time.time()
+        try:
+            shows = api("GET", "/Items?recursive=true&includeItemTypes=Series&imageTypes=Backdrop&sortBy=DateLastContentAdded&sortOrder=Descending&limit=15&enableUserData=false")["Items"]
+            WALLPAPERS["list"] = ["/Items/%s/Images/Backdrop?quality=80&tag=%s" % (i["Id"], i["BackdropImageTags"][0]) for i in shows if i.get("BackdropImageTags")]
+        except (OSError, ValueError) as x: print("wallpapers:", type(x).__name__, flush=True)
+    return json.dumps(WALLPAPERS["list"]).encode()
 
 def refresh_guide():
     t = next(t for t in api("GET", "/ScheduledTasks") if t["Key"] == "RefreshGuide")
