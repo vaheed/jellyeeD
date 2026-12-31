@@ -3,7 +3,7 @@ import html, ipaddress, json, os, re, secrets, smtplib, sqlite3, ssl, sys, threa
 from email.message import EmailMessage
 from email.utils import formatdate, make_msgid
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import livetv, relay
+import comments, livetv, relay
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from socketserver import ThreadingMixIn
 API = "http://127.0.0.1:18097"
@@ -28,6 +28,7 @@ def db():
     c.execute("create table if not exists settings(k text primary key, v text)")
     c.execute("create table if not exists watched(day text, channel text, minutes integer, primary key(day, channel))")
     c.execute("create table if not exists resets(created integer, email text, ip text)")
+    comments.tables(c)
     return c
 
 def is_open():
@@ -103,15 +104,15 @@ REQ = threading.local()  # .fa: this visitor chose Farsi
 def tr(s): return FA.get(s, s) if getattr(REQ, "fa", False) else s
 
 CSS = """@font-face{font-family:Vazirmatn;src:url(/custom/vazirmatn.woff2) format("woff2");font-weight:100 900;font-display:swap}
-html{font-size:93%;background:#101010}*{box-sizing:border-box}body{margin:0;background:#101010;color:#d1d1d1;font:1rem/1.5 "Noto Sans",system-ui,sans-serif}:lang(fa),:lang(fa) input,:lang(fa) button{font-family:Vazirmatn,"Noto Sans",sans-serif}
+html{font-size:93%;background:#0d1017}*{box-sizing:border-box}body{margin:0;background:#0d1017;color:#d1d1d1;font:1rem/1.5 "Noto Sans",system-ui,sans-serif}:lang(fa),:lang(fa) input,:lang(fa) button{font-family:Vazirmatn,"Noto Sans",sans-serif}
 main{max-width:25rem;margin:0 auto;padding:2rem 1.5rem}h1{margin:0 0 1rem;font-size:1.5rem;font-weight:600;color:#fff}h2{margin:1.5rem 0 .5rem;font-size:1.1rem;font-weight:600;color:#fff}p{margin:0 0 1rem}
-label{display:block;margin:0 0 .25rem}input{display:block;width:100%;margin:0 0 .9rem;padding:.6em .75em;font:inherit;color:#fff;background:#1d1d1d;border:1px solid #6b6b6b;border-radius:.4em}input[type=email],input[type=tel]{direction:ltr}input:focus{outline:0;border-color:#00a4dc;box-shadow:0 0 0 1px #00a4dc}
-button,.b{display:block;width:100%;margin:.65rem 0 0;padding:.7em 1em;font:inherit;font-weight:600;text-align:center;text-decoration:none;color:#0b1418;background:#00a4dc;border:1px solid #00a4dc;border-radius:.4em;cursor:pointer}button:hover,.b:hover{background:#1fb4e8}.b.g{color:#fff;background:none;border-color:#6b6b6b}.b.g:hover{background:#2a2a2a}
-:focus-visible{outline:2px solid #7fd4f5;outline-offset:2px}a{color:#7fd4f5}.f{margin:1rem 0 0;display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem 1.25rem;font-size:.9em;color:#a8a8a8}.f a{color:#d1d1d1;text-decoration:none}.f a:hover{color:#fff;text-decoration:underline}.f{margin-top:.5rem;gap:.5rem}.f>a{flex:1 1 auto;padding:.55em .8em;font-size:.97em;text-align:center;white-space:nowrap;background:#1d1d1d;border:1px solid #3d3d3d;border-radius:.4em}.f>a:hover{background:#2e2e2e;border-color:#6b6b6b;text-decoration:none}
+label{display:block;margin:0 0 .25rem}input{display:block;width:100%;margin:0 0 .9rem;padding:.6em .75em;font:inherit;color:#fff;background:#171b26;border:1px solid #66708c;border-radius:.4em}input[type=email],input[type=tel]{direction:ltr}input:focus{outline:0;border-color:#8fa8ff;box-shadow:0 0 0 1px #8fa8ff}
+button,.b{display:block;width:100%;margin:.65rem 0 0;padding:.7em 1em;font:inherit;font-weight:600;text-align:center;text-decoration:none;color:#0b1020;background:#8fa8ff;border:1px solid #8fa8ff;border-radius:.4em;cursor:pointer}button:hover,.b:hover{background:#b3c3ff}.b.g{color:#fff;background:none;border-color:#66708c}.b.g:hover{background:#232938}
+:focus-visible{outline:2px solid #b3c3ff;outline-offset:2px}a{color:#b3c3ff}.f{margin:1rem 0 0;display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem 1.25rem;font-size:.9em;color:#a8a8a8}.f a{color:#d1d1d1;text-decoration:none}.f a:hover{color:#fff;text-decoration:underline}.f{margin-top:.5rem;gap:.5rem}.f>a{flex:1 1 auto;padding:.55em .8em;font-size:.97em;text-align:center;white-space:nowrap;background:#171b26;border:1px solid #323a4f;border-radius:.4em}.f>a:hover{background:#232938;border-color:#66708c;text-decoration:none}
 .e{padding:.6rem .75rem;border:1px solid #ff8a80;border-radius:.4em;color:#ffb4ab}dl{margin:0 0 1rem}dt{color:#a8a8a8}dd{direction:ltr;text-align:start;margin:0 0 .75rem;font:600 1.2rem monospace;color:#fff;overflow-wrap:anywhere}
-.logo{display:block;border-radius:.4em;width:2rem;height:2rem;margin:0 0 1.5rem}.art .wall{position:absolute;top:0;left:0;right:0;height:28vh;background:center 25%/cover}.art .wall::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(to bottom,rgba(16,16,16,.35),rgba(16,16,16,.1) 40%,#101010)}.art main{position:relative;padding-top:23vh}.art .logo{position:absolute;top:1rem}
+.logo{display:block;border-radius:.4em;width:2rem;height:2rem;margin:0 0 1.5rem}.art .wall{position:absolute;top:0;left:0;right:0;height:28vh;background:center 25%/cover}.art .wall::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(to bottom,rgba(13,16,23,.35),rgba(13,16,23,.1) 40%,#0d1017)}.art main{position:relative;padding-top:23vh}.art .logo{position:absolute;top:1rem}
 @media(min-width:48em) and (min-aspect-ratio:1/1){.art main{position:fixed;top:0;bottom:0;inset-inline-start:0;width:25rem;max-width:none;margin:0;padding:1.5rem 2rem;display:flex;flex-direction:column;overflow-y:auto}.art main>*{flex-shrink:0}.art main::after{content:"";margin-bottom:auto}.art .logo{position:static;margin:0 0 auto}.art h1{margin-top:1.5rem}
-.art .wall{position:fixed;height:auto;bottom:0;left:auto;right:auto;inset-inline-start:25rem;inset-inline-end:0;background-position:center}.art .wall::after{background:linear-gradient(to right,#101010,rgba(16,16,16,0) 14rem)}[dir=rtl] .art .wall::after{background:linear-gradient(to left,#101010,rgba(16,16,16,0) 14rem)}}"""
+.art .wall{position:fixed;height:auto;bottom:0;left:auto;right:auto;inset-inline-start:25rem;inset-inline-end:0;background-position:center}.art .wall::after{background:linear-gradient(to right,#0d1017,rgba(13,16,23,0) 14rem)}[dir=rtl] .art .wall::after{background:linear-gradient(to left,#0d1017,rgba(13,16,23,0) 14rem)}}"""
 
 def page(title, body, switch=None, help=False, art=True):
     """One look for all pages, the same as the login page (login.css): a panel, and the wallpaper of a random TV show beside it."""
@@ -202,7 +203,7 @@ def admin_login(err=""):
 ADMIN_CSS = """main{max-width:72rem;padding:2rem 1rem}h1{margin:0 0 1.5rem}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;margin-bottom:1.5rem;padding:.75rem 1rem;background:#1b1b1b;border-radius:6px}.bar p{margin:0;flex:1 1 auto}
 .tag{display:inline-block;padding:.1rem .6rem;border-radius:1rem;font-size:.875rem;font-weight:600;white-space:nowrap;background:#12391f;color:#8fe3a8}.tag.off{background:#3d2a10;color:#ffcf8a}
-form{margin:0}form button{width:auto;margin:0;padding:.45rem .8rem;font-size:.875rem;white-space:nowrap;background:#2c2c2c;border:1px solid #6b6b6b;cursor:pointer}form button:hover{background:#3d3d3d}form .red{background:transparent;border-color:#c9665f;color:#ffb4ab}form .red:hover{background:#4a1512}
+form{margin:0}form button{width:auto;margin:0;padding:.45rem .8rem;font-size:.875rem;white-space:nowrap;background:#2c2c2c;border:1px solid #66708c;cursor:pointer}form button:hover{background:#323a4f}form .red{background:transparent;border-color:#c9665f;color:#ffb4ab}form .red:hover{background:#4a1512}
 table{border-collapse:collapse;width:100%}th{color:#bbb;font-size:.875rem;font-weight:600}td,th{text-align:left;padding:.7rem .75rem;border-bottom:1px solid #333}tbody tr:hover{background:#181818}td.n{white-space:nowrap}td.m{overflow-wrap:anywhere}.none{color:#a0a0a0}
 .acts{display:flex;gap:.4rem;justify-content:flex-end}th:last-child{text-align:right}
 @media(max-width:62rem){table,tbody,tr,td{display:block}thead{display:none}tr{margin-bottom:1rem;padding:.5rem .25rem;border:1px solid #3a3a3a;border-radius:6px}td{display:flex;gap:1rem;padding:.35rem .75rem;border:0}td::before{content:attr(data-l);flex:0 0 5.5rem;color:#bbb}td.a::before{display:none}.acts{flex-wrap:wrap;justify-content:flex-start;padding-top:.4rem}form button{padding:.65rem .9rem}}"""
@@ -226,7 +227,7 @@ def admin_page(tok):
 
 def admin_ask(tok, do, u):
     """Asks before something that cannot be undone. Pages have no scripts, so this is a page of its own."""
-    text, button = {"delete": ("The account, its watch history and its email and mobile number are removed. This cannot be undone.", "Delete user"),
+    text, button = {"delete": ("The account, its watch history, its comments and its email and mobile number are removed. This cannot be undone.", "Delete user"),
                     "password": ("The old password stops working and the user has to log in again on every device.", "Set new password")}[do]
     return page(button, '<dl><dt>Username</dt><dd>%s</dd></dl><p>%s</p><form method="post" action="%s"><input type="hidden" name="t" value="%s"><input type="hidden" name="do" value="%s"><input type="hidden" name="id" value="%s"><input type="hidden" name="sure" value="1"><button%s>%s</button></form><a class="b g" href="%s">Cancel</a>' % (
         html.escape(u["Name"]), text, A, tok, do, u["Id"], ' style="background:#b3261e"' if do == "delete" else "", button, A))
@@ -264,7 +265,7 @@ class H(BaseHTTPRequestHandler):
             if do == "password":
                 pw = password(); api("POST", "/Users/Password?userId=" + u["Id"], {"NewPw": pw})
                 return self.send(200, page("New password", '<p>Write this down now. It is shown only once.</p><dl><dt>Username</dt><dd>%s</dd><dt>Password</dt><dd>%s</dd></dl><a class="b" href="%s">Back to users</a>' % (html.escape(u["Name"]), pw, A)))
-            api("DELETE", "/Users/" + u["Id"])
+            api("DELETE", "/Users/" + u["Id"]); comments.forget(db, u["Id"])
             c = db()
             with c:
                 c.execute("delete from resets where email in (select email from signups where lower(username)=lower(?))", (u["Name"],))
@@ -282,7 +283,9 @@ class H(BaseHTTPRequestHandler):
         path, _, query = self.path.partition("?"); q = urllib.parse.parse_qs(query).get("lang", [""])[0]
         self.new_lang = q if q in ("fa", "en") else None
         REQ.fa = path != A and (self.new_lang or ("fa" if re.search(r"(?:^|; )lang=fa(?:;|$)", self.headers.get("Cookie", "")) else "en")) == "fa"
+    def do_DELETE(self): comments.handle(self, db, "DELETE")
     def do_GET(self):
+        if self.path.startswith(("/custom/comments", "/custom/ratings")): return comments.handle(self, db, "GET")
         self.language()
         p = self.path.split("?")[0]
         if p == "/custom/wallpapers.json":
@@ -310,6 +313,7 @@ class H(BaseHTTPRequestHandler):
         self.send(200, form()) if self.path.split("?")[0] == "/signup" else self.send(404, page("Not found", ""))
     def do_HEAD(self): self.do_GET()
     def do_POST(self):
+        if self.path.startswith("/custom/comments"): return comments.handle(self, db, "POST")
         self.language()
         try: n = int(self.headers.get("Content-Length", "0"))
         except ValueError: n = -1
@@ -430,4 +434,5 @@ if __name__ == "__main__":
     db().close()
     threading.Thread(target=live_tv, daemon=True).start()
     threading.Thread(target=login_page, daemon=True).start()
+    threading.Thread(target=comments.keep_ratings, args=(db,), daemon=True).start()
     S(("127.0.0.1", 18098), H).serve_forever()

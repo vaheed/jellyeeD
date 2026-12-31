@@ -12,6 +12,7 @@ docker compose config -q
 
 mkdir -p data/jellyfin/config data/cache data/signup backups /var/www/certbot
 chmod 700 backups data/signup
+[ -d data/cache/omdb ] || install -d -o "$JF" -g "$JF" data/cache/omdb   # Jellyfin writes the ratings here, customize reads them
 for f in config/*.xml; do [ -e "data/jellyfin/$f" ] || cp "$f" "data/jellyfin/$f"; done
 [ -e customize/tv-channels.txt ] || cp customize/tv-channels.example.txt customize/tv-channels.txt
 for d in "data/jellyfin:$JF" "data/cache:$JF" "data/signup:$SU"; do

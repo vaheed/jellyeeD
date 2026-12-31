@@ -45,7 +45,7 @@ services:
     cpu_shares: 512
     stop_grace_period: 45s
 
-  # Signup, forgot password, signup admin, login page look. Everything is in ./customize. Listens on 127.0.0.1:18098
+  # Signup, forgot password, signup admin, login page look, comments and ratings. Everything is in ./customize. Listens on 127.0.0.1:18098
   customize:
     build:
       context: ./customize
@@ -62,6 +62,7 @@ services:
     volumes:
       - ./customize:/customize:ro
       - ./data/signup:/data
+      - ./data/cache/omdb:/omdb:ro   # ratings that Jellyfin already downloaded, see customize/comments.py
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
