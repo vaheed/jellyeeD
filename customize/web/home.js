@@ -265,10 +265,11 @@
         var want = Object.keys(shows).sort(function (a, b) { return shows[b].added - shows[a].added; }).slice(0, 60); return want.length ? newest({ includeItemTypes: "Series", ids: want.join(",") }) : [];
       });
     }
+    /* When a title came out. For a show, its newest episode. */
+    function out(i) { return Math.max(Date.parse(i.PremiereDate) || 0, (i.Type === "Series" && shows[i.Id] || {}).aired || 0) || (i.ProductionYear ? Date.UTC(i.ProductionYear, 11, 31) : 0); }
     /* The large pictures: only titles that were added in the last month and came out in the last year, other ones every day. In a quiet month it looks back two or three months, then also at older titles, and last of all at the newest ones there are. */
     function added(movies, series) {
       var DAY = 864e5, all = movies.concat(series).sort(function (a, b) { return born(b) - born(a); }), l = [];
-      function out(i) { return Math.max(Date.parse(i.PremiereDate) || 0, (shows[i.Id] || {}).aired || 0) || (i.ProductionYear ? Date.UTC(i.ProductionYear, 11, 31) : 0); }
       [[31, 1], [62, 1], [93, 1], [31, 0], [62, 0], [93, 0]].some(function (x) { l = all.filter(function (i) { return Date.now() - born(i) < x[0] * DAY && (!x[1] || Date.now() - out(i) < 365 * DAY); }); return l.length >= 8; });
       if (!l.length) l = all.slice(0, 8);
       movies = l.filter(function (i) { return i.Type !== "Series"; }); series = l.filter(function (i) { return i.Type === "Series"; });
@@ -288,11 +289,10 @@
       function url(v) { return v.CollectionType === "livetv" ? LIVE : v.CollectionType === "movies" ? "#/movies?topParentId=" + v.Id + "&collectionType=movies" : v.CollectionType === "tvshows" ? "#/tv?topParentId=" + v.Id + "&collectionType=tvshows" : "#/list?parentId=" + v.Id + "&serverId=" + v.ServerId; }
       var media = views.filter(function (v) { return v.CollectionType === "movies" || v.CollectionType === "tvshows" || v.CollectionType === "homevideos" || !v.CollectionType; });
       var live = views.filter(function (v) { return v.CollectionType === "livetv"; })[0];
-      /* What came in the last three days is always first. The rest of the row is new every day, more often from the newest ones. */
+      /* The newest first, and only titles that came out in the last year. A library with fewer than 8 of them is filled up with the next newest releases. */
       media.forEach(function (v, n) { later(row(rows, "", fresh(v.Name), function () {
         return kept(user, "Items/Latest", { userId: user, parentId: v.Id, limit: 60, imageTypeLimit: 1, enableImageTypes: "Primary", fields: "DateCreated" }).then(items).then(function (l) {
-          var fresh = l.filter(function (i) { return Date.now() - born(i) < 2592e5; }).slice(0, 12), old = l.filter(function (i) { return fresh.indexOf(i) < 0; });
-          return fresh.concat(daily(old.slice(0, 20), 8, 10 + n), daily(old.slice(20), 12, 20 + n)).slice(0, 24);
+          var last = l.filter(function (i) { return Date.now() - out(i) < 31536e6; }); return last.concat(l.filter(function (i) { return last.indexOf(i) < 0; }).sort(function (a, b) { return out(b) - out(a); }).slice(0, Math.max(0, 8 - last.length))).slice(0, 24);
         }); }, { href: url(v) })); });
       later(home.next = row(rows, "wide", t("Up Next"), upNext));
       /* The channels that people watch most. The list of all channels has the same order. */
