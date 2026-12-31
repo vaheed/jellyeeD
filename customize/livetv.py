@@ -145,7 +145,7 @@ def build(data, conf, minutes=None):
         if key in out and out[key] < 1: new["out"][key] = 1; continue
         if was and was["group"] == group and not rank: number = was["number"]
         else: number = new["next"][group]; new["next"][group] += 1
-        new["channels"][key] = {"name": name, "group": group, "number": number, "logo": logos.get(logo, ""), "url": url}
+        new["channels"][key] = {"name": name, "group": group, "number": number, "logo": logos.get(logo, ""), "url": url, "kinds": channels.get(logo, {}).get("categories", []), "country": channels.get(logo, {}).get("country", "").replace("UK", "GB")}
     with open(f + ".tmp", "w") as h: json.dump(new, h)
     os.replace(f + ".tmp", f)
     return {k: c["number"] for k, c in new["channels"].items()} != {k: c["number"] for k, c in old["channels"].items()}, len(want), new["channels"]

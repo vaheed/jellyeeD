@@ -4,7 +4,7 @@ Jellyfin gets genres and countries from several places, so one genre has several
 and shows have no country at all. This puts them together. The countries of shows come from Jellyfin's own OMDb data.
 The list of titles is read with the visitor's own token, so nobody gets a title or a number from a library that is closed for them.
 """
-import random, re, threading, time
+import json, os, random, re, threading, time
 KEEP = 600   # seconds the list of one visitor is used again
 BUSY = threading.Lock()
 LISTS = {}   # user -> (time, titles)
@@ -59,12 +59,29 @@ def groups(all, field):
         for g in t[field]: found.setdefault(g, []).append(t)
     out = []
     for g, l in sorted(found.items(), key=lambda x: (-len(x[1]), x[0])):
-        best = max((t for t in l if t["art"] and t["id"] not in used), key=lambda t: (t[field][0] == g, t["rating"] if t["rating"] < 9.5 else 0), default=None)
+        good = sorted((t for t in l if t["art"] and t["id"] not in used), key=lambda t: (t[field][0] == g, t["rating"] if t["rating"] < 9.5 else 0), reverse=True)[:12]
+        best = good[int(time.time() // 86400) % len(good)] if good else None   # another picture every day
         if best: used.add(best["id"])
         out.append({"name": g, "count": len(l), "item": best and best["id"], "art": best and best["art"]})
     return out
 
+KINDS = {"news": "News", "business": "News", "weather": "News", "legislative": "News", "movies": "Movies & series", "series": "Movies & series", "classic": "Movies & series", "music": "Music", "sports": "Sports", "kids": "Kids", "animation": "Kids", "family": "Kids",
+         "documentary": "Documentary", "education": "Documentary", "science": "Documentary", "travel": "Documentary", "outdoor": "Documentary", "entertainment": "Entertainment", "comedy": "Entertainment", "lifestyle": "Entertainment", "cooking": "Entertainment", "culture": "Culture", "religious": "Religious", "general": "General"}
+def live(db, token, user, ask):
+    """What is known about the channels, the ones people watch most and the last ones of this visitor. No names of other users."""
+    if not ask("/LiveTv/Channels?userId=%s&limit=1&addCurrentProgram=false" % user["id"], token).get("Items"): return {"channels": [], "popular": [], "recent": []}
+    try: known = json.load(open(os.environ.get("SIGNUP_DATA", "/data") + "/tv.json"))["channels"].values()
+    except (OSError, ValueError, KeyError): known = []
+    c = db()
+    try:
+        since = time.strftime("%Y-%m-%d", time.gmtime(time.time() - 30 * 86400))
+        popular = [r[0] for r in c.execute("select item from plays where kind='TvChannel' and day>=? group by item order by sum(minutes) desc limit 30", (since,))]
+        recent = [r[0] for r in c.execute("select item from plays where kind='TvChannel' and user=? group by item order by max(last) desc limit 12", (user["id"],))]
+    finally: c.close()
+    return {"channels": [{"name": x["name"], "number": x["number"], "group": x["group"], "country": x.get("country", ""), "kinds": list(dict.fromkeys(KINDS[k] for k in x.get("kinds", []) if k in KINDS))} for x in known], "popular": popular, "recent": recent}
+
 def answer(db, query, token, user, ask):
+    if "live" in query: return live(db, token, user, ask)
     all = titles(db, token, user, ask)
     if query.get("items"):   # genres and countries of these titles
         want = set(query["items"].split(",")[:60]); return {t["id"]: {"genres": t["genres"], "countries": t["countries"]} for t in all if t["id"] in want}
@@ -78,6 +95,7 @@ def answer(db, query, token, user, ask):
     if query.get("kind") in ("Movie", "Series"): found = [t for t in found if t["kind"] == query["kind"]]
     sort = query.get("sort")
     if sort in ("rating", "year"): found = sorted(found, key=lambda t: -t[sort])
-    if sort == "random": found = random.sample(found, len(found))
+    if sort == "daily":   # the same until tomorrow, and every title gets its turn before one comes back
+        day = int(time.time() // 86400); turns = max(1, len(found) // 20); found = sorted(found, key=lambda t: t["id"]); random.Random(day // turns).shuffle(found); cut = day % turns * 20; found = found[cut:] + found[:cut]
     start = int(query["start"]) if re.match(r"^\d{1,6}\Z", query.get("start", "")) else 0
     return {"total": len(found), "ids": [t["id"] for t in found[start:start + 40]]}
