@@ -12,7 +12,7 @@ A ready-to-run [Jellyfin](https://jellyfin.org) server in one folder. Jellyfin i
 | **Genres and countries** | **Login page** |
 | ![Genres and countries](screenshots/genres.jpg) | ![Login page](screenshots/login.jpg) |
 
-<img src="screenshots/home-phone.jpg" alt="Home page on a phone" width="260">
+<img src="screenshots/home-phone.jpg" alt="Home page on a phone" width="260"> <img src="screenshots/movie-phone.jpg" alt="Movie page on a phone" width="260"> <img src="screenshots/live-tv-phone.jpg" alt="Live TV on a phone" width="260">
 
 The pictures come from a test server with test users.
 
