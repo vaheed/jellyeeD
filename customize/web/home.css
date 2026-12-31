@@ -87,3 +87,26 @@
   .moonDots { bottom: .9rem; }
 }
 @media (prefers-reduced-motion: reduce) { .moonSlide, .moonPicture, .moonDots i { transition: none !important; } }
+
+/* Tiles of genres and countries */
+.tiles .moonLabel { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: .8rem .9rem; background: linear-gradient(to top, rgba(var(--moon-bg-rgb), .95), rgba(var(--moon-bg-rgb), .35)); font-size: .85rem; color: #dfe4f2; }
+.moonLabel b { font-size: 1.1rem; font-weight: 600; color: #fff; }
+.moonLabel .moonFlag { font-size: 1.9rem; line-height: 1.2; }
+
+/* All titles of a genre or a country */
+.moonHome.browsing > :not(.moonBrowse) { display: none !important; }
+.moonBrowse { min-height: 90vh; padding: 0 var(--pad); }
+.moonBackLink { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.5rem; color: var(--moon-soft) !important; }
+.moonBackLink:hover { color: #fff !important; } .moonBackLink .material-icons { font-size: 1.2rem; } [dir="rtl"] .moonBackLink .material-icons { transform: scaleX(-1); }
+.moonBrowse h1 { margin: .3rem 0; font-size: clamp(1.8rem, 3.4vw, 2.8rem); font-weight: 700; line-height: 1.2; color: #fff; }
+.moonBrowse > .moonMore { margin: 0 0 1.2rem; min-height: 1.3em; }
+.moonBar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .7rem; margin-bottom: 1.4rem; }
+.moonKinds { display: flex; gap: .4rem; }
+.moonKinds button, .moonBar select { min-height: 2.6rem; padding: 0 1rem; border: 1px solid var(--moon-line); border-radius: var(--moon-radius); background: var(--moon-paper); color: #dfe4f2; font: inherit; cursor: pointer; }
+.moonKinds button[aria-pressed="true"] { background: var(--moon-accent); border-color: var(--moon-accent); color: var(--moon-on-accent); font-weight: 600; }
+.moonBar button:focus-visible, .moonBar select:focus-visible, .moonBackLink:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.moonGrid { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(clamp(6.4rem, 11.2vw, 12rem), 1fr)); gap: 1.4rem var(--gap); }
+.moonGrid .moonCard { --shape: 2 / 3; width: auto; min-width: 0; }
+.moonNote { color: var(--moon-soft); }
+.moonLabel b, .moonLabel > span:last-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+[dir="rtl"] .moonName, [dir="rtl"] .moonMore { text-align: right; }
