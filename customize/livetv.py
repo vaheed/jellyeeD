@@ -95,6 +95,13 @@ def works(url):
     except Exception: return False
     return False
 
+# Religious channels are never shown. The list of iptv-org does not mark all of them, so names and a few ids are checked too.
+FAITH = re.compile(r"quran|islam|imam ?hus|\bchrist(ian)?\b|church|gospel|jesus|bible|catholic|\bGod\b|\ballah|rasoulallah|velayat|valiasr|marjaeyat|nejat|labbayk|tekye|hadi ?tv|salaa?m ?tv|jannatul|mahfel|diyanet|ramadan|makkah|madinah|\bTBN|\bEWTN", re.I)
+FAITH_IDS = {"RazaviTV.ir", "SemerkandTV.tr", "MeltemTV.tr"}
+def religious(c): return "religious" in c["categories"] or c["id"] in FAITH_IDS or any(FAITH.search(n) for n in [c["name"]] + c["alt_names"])
+
+LANGUAGES = {"fas": "fa", "eng": "en", "ara": "ar", "tur": "tr", "deu": "de", "fra": "fr", "spa": "es", "ita": "it", "rus": "ru", "por": "pt", "hin": "hi", "urd": "ur", "pus": "ps", "prs": "fa-AF", "aze": "az", "hye": "hy", "kat": "ka", "kor": "ko", "jpn": "ja", "zho": "zh", "ukr": "uk", "kur": "ku", "ckb": "ku", "kmr": "ku", "sdh": "ku"}
+
 def config(path):
     out = {"persian": [], "world": [], "hide": []}; part = None
     for line in open(path, encoding="utf-8"):
@@ -117,14 +124,19 @@ def build(data, conf, minutes=None):
     for s in load("streams"):
         if s["channel"] and ".m3u8" in s["url"] and not SKIP.match(s["url"]) and not s["referrer"] and not s["user_agent"] and "Geo-blocked" not in s["labels"]: streams.setdefault(s["channel"], []).append(s)
     size = lambda s: -min(int(re.sub(r"\D", "", s["quality"] or "") or 0), 1080)
-    c = config(conf); hide = set(c["hide"]) | blocked; want = []
+    c = config(conf); hide = set(c["hide"]) | blocked | {i for i, x in channels.items() if religious(x)}; want = []
+    spoken = {}   # channel, and channel with feed -> language
+    for x in sorted(feeds, key=lambda x: not x["is_main"]):
+        l = next((LANGUAGES[l] for l in x["languages"] if l in LANGUAGES), "")
+        spoken.setdefault(x["channel"], l); spoken[x["channel"] + "-" + x["id"]] = l
     fa = {x["channel"] for x in feeds if "fas" in x["languages"]}
-    rest = sorted((i for i in fa if i in channels and i not in c["persian"]), key=lambda i: ("religious" in channels[i]["categories"], channels[i]["name"].lower()))
+    rest = sorted((i for i in fa if i in channels and i not in c["persian"]), key=lambda i: channels[i]["name"].lower())
     for i in c["persian"] + rest:
         if i in channels and i not in hide and not channels[i]["is_nsfw"]: want.append((i, channels[i]["name"], "fa", i, [s["url"] for s in sorted(streams.get(i, []), key=size)]))
     for line in c["world"]:
-        name, _, src = (x.strip() for x in line.partition("|"))
-        if src.startswith("http"): want.append((re.sub(r"\W", "", name), name, "world", None, [src])); continue
+        name, src, said = ([x.strip() for x in line.split("|")] + ["", ""])[:3]
+        if FAITH.search(name): continue
+        if src.startswith("http"): spoken[re.sub(r"\W", "", name)] = said; want.append((re.sub(r"\W", "", name), name, "world", None, [src])); continue
         i, _, feed = src.partition("@")
         if i in hide: continue
         want.append((src.replace("@", "-"), name, "world", i, [s["url"] for s in sorted(streams.get(i, []), key=size) if not feed or (s["feed"] or "").startswith(feed)]))
@@ -145,7 +157,7 @@ def build(data, conf, minutes=None):
         if key in out and out[key] < 1: new["out"][key] = 1; continue
         if was and was["group"] == group and not rank: number = was["number"]
         else: number = new["next"][group]; new["next"][group] += 1
-        new["channels"][key] = {"name": name, "group": group, "number": number, "logo": logos.get(logo, ""), "url": url, "kinds": channels.get(logo, {}).get("categories", []), "country": channels.get(logo, {}).get("country", "").replace("UK", "GB")}
+        new["channels"][key] = {"name": name, "group": group, "number": number, "logo": logos.get(logo, ""), "url": url, "kinds": channels.get(logo, {}).get("categories", []), "lang": "fa" if group == "fa" else spoken.get(key) or spoken.get(logo) or "", "country": channels.get(logo, {}).get("country", "").replace("UK", "GB")}
     with open(f + ".tmp", "w") as h: json.dump(new, h)
     os.replace(f + ".tmp", f)
     return {k: c["number"] for k, c in new["channels"].items()} != {k: c["number"] for k, c in old["channels"].items()}, len(want), new["channels"]

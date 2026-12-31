@@ -66,7 +66,7 @@ def groups(all, field):
     return out
 
 KINDS = {"news": "News", "business": "News", "weather": "News", "legislative": "News", "movies": "Movies & series", "series": "Movies & series", "classic": "Movies & series", "music": "Music", "sports": "Sports", "kids": "Kids", "animation": "Kids", "family": "Kids",
-         "documentary": "Documentary", "education": "Documentary", "science": "Documentary", "travel": "Documentary", "outdoor": "Documentary", "entertainment": "Entertainment", "comedy": "Entertainment", "lifestyle": "Entertainment", "cooking": "Entertainment", "culture": "Culture", "religious": "Religious", "general": "General"}
+         "documentary": "Documentary", "education": "Documentary", "science": "Documentary", "travel": "Documentary", "outdoor": "Documentary", "entertainment": "Entertainment", "comedy": "Entertainment", "lifestyle": "Entertainment", "cooking": "Entertainment", "culture": "Culture", "general": "General"}
 def live(db, token, user, ask):
     """What is known about the channels, the ones people watch most and the last ones of this visitor. No names of other users."""
     if not ask("/LiveTv/Channels?userId=%s&limit=1&addCurrentProgram=false" % user["id"], token).get("Items"): return {"channels": [], "popular": [], "recent": []}
@@ -78,7 +78,7 @@ def live(db, token, user, ask):
         popular = [r[0] for r in c.execute("select item from plays where kind='TvChannel' and day>=? group by item order by sum(minutes) desc limit 30", (since,))]
         recent = [r[0] for r in c.execute("select item from plays where kind='TvChannel' and user=? group by item order by max(last) desc limit 12", (user["id"],))]
     finally: c.close()
-    return {"channels": [{"name": x["name"], "number": x["number"], "group": x["group"], "country": x.get("country", ""), "kinds": list(dict.fromkeys(KINDS[k] for k in x.get("kinds", []) if k in KINDS))} for x in known], "popular": popular, "recent": recent}
+    return {"channels": [{"name": x["name"], "number": x["number"], "group": x["group"], "country": x.get("country", ""), "lang": x.get("lang", ""), "kinds": list(dict.fromkeys(KINDS[k] for k in x.get("kinds", []) if k in KINDS))} for x in known], "popular": popular, "recent": recent}
 
 def answer(db, query, token, user, ask):
     if "live" in query: return live(db, token, user, ask)
