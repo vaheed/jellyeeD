@@ -4,11 +4,13 @@ A ready-to-run [Jellyfin](https://jellyfin.org) server in one folder. Jellyfin i
 
 **What it adds**
 
-- Signup page with email and mobile number, and an admin page to disable or delete users, set a new password or close signup
+- Signup page with email and mobile number
+- Admin pages: who is watching now, watch time by day, title and user, logins and failed logins, comments, and a page for each user. Disable or delete users, set a new password or close signup
 - Forgot password by email
 - Moonlight, a dark theme in the style of Plex for every page, the player and the signup pages
-- A home page in the style of Apple TV for every user: large pictures of the newest titles, Up Next, new in each library, just released, live TV, top 10, because you watched, favorites and genres
-- Ratings of IMDb, Rotten Tomatoes and Metacritic on each movie and show
+- A home page in the style of Apple TV for every user: large pictures of the newest titles, Up Next, new in each library, just released, live TV, top 10, because you watched, favorites, genres and countries
+- All movies and shows of a genre or a country on one page, with flags, filter and order
+- Ratings of IMDb, Rotten Tomatoes and Metacritic on each movie and show, and 1 to 5 stars from your own users
 - Comments on every movie, show, season and episode, with spoilers blurred until somebody chooses to see them
 - Everything of the theme, the home page and the comments comes from your own server, nothing from other sites
 - Farsi and English, right-to-left pages and the Vazirmatn font
@@ -104,7 +106,7 @@ It downloads the version, makes a backup, starts the new version and checks it. 
 | Farsi button and font | `customize/web/live.js` | nothing, refresh the page |
 | Colors of the theme | `customize/web/theme.css` | nothing, refresh the page |
 | Rows of the home page | `customize/web/home.js`, `customize/web/home.css` | nothing, refresh the page |
-| Comments and ratings | `customize/comments.py`, `customize/web/details.js` | `docker compose restart customize` |
+| Comments and ratings | `customize/comments.py`, `customize/browse.py`, `customize/web/details.js` | `docker compose restart customize` |
 | nginx | `nginx/` | `docker compose restart nginx` |
 
 `{SITE}` and `{LOGIN_TEXT}` in `login.txt` are filled in from `.env`. Login text and CSS typed in the Jellyfin dashboard are replaced by these files when `customize` starts.
@@ -123,9 +125,13 @@ They work in web browsers and in apps that show the web page of the server. TV a
 
 **Ratings.** They are the ones that Jellyfin's own OMDb plugin downloaded for your library, so keep that plugin on. Shows usually have only the IMDb rating. A new title gets its ratings about 15 minutes after Jellyfin added it.
 
+**Genres and countries.** Jellyfin can have several names for one genre and no country for shows. `customize/browse.py` puts the names together and takes the countries of shows from the same OMDb data. New titles appear in these lists after up to 10 minutes.
+
+**Stars.** Each user can give a title 1 to 5 stars, change them and take them back. The average is shown next to the other ratings as "Our users", and titles with 3.5 or more are in the home page row "Loved by our users".
+
 **Comments.** Only people who can open a title can read and write its comments, and the username is shown. The writer has to say if the comment gives away the story. Other people can mark a comment as a spoiler too, and then it is blurred for everybody. Writers can delete their own comments and Jellyfin admins can delete all. The limits are 1000 characters and 5 comments a minute. Comments are in `data/signup/signups.db`.
 
-To turn a part off, remove its file from the two `sub_filter` lines in `nginx/jellyfin.conf.template` and run `docker compose restart nginx`.
+To turn a part off, remove its file from the two `sub_filter` lines in `nginx/jellyfin.conf.template` and run `docker compose restart nginx`. Keep `names.js`, the other scripts need it.
 
 The only thing that the pages load from another site is Jellyfin's own Google Cast script, for the Cast button in Chrome.
 
@@ -194,13 +200,14 @@ To move to a new server: clone this repository, unpack the file in the folder, r
 
 ## Good to know
 
-- Signup admin is at `https://your-domain/signup/admin`. Log in with a Jellyfin admin account. Existing passwords cannot be shown, because Jellyfin does not store them in readable form. **New password** sets a new one and shows it once.
+- The admin pages are at `https://your-domain/signup/admin`. Log in with a Jellyfin admin account. Watch time is counted once a minute from the day this version was installed, without pauses, and kept for 180 days. Logins and playback come from Jellyfin's own log, which keeps 30 days. Tell your users that you can see this. Deleting a user on these pages also deletes their activity, comments and ratings.
+- Existing passwords cannot be shown, because Jellyfin does not store them in readable form. **New password** sets a new one and shows it once.
 - Signup allows 5 new accounts per visitor address each hour and 200 per day. If your router replaces visitor addresses with its own, all visitors share a limit of 60 per hour.
 - Jellyfin's own Forgot Password is blocked in nginx. Keep it blocked.
 
 ## Credits
 
-[Jellyfin](https://jellyfin.org), [iptv-org](https://github.com/iptv-org/iptv) and the [Vazirmatn](https://github.com/rastikerdar/vazirmatn) font (SIL Open Font License, in `customize/web/vazirmatn-OFL.txt`). This project is not part of Jellyfin.
+[Jellyfin](https://jellyfin.org), [iptv-org](https://github.com/iptv-org/iptv) and the [Vazirmatn](https://github.com/rastikerdar/vazirmatn) font (SIL Open Font License, in `customize/web/vazirmatn-OFL.txt`). The flags are from [Twemoji](https://github.com/twitter/twemoji) (CC-BY 4.0), as the font of [country-flag-emoji-polyfill](https://github.com/talkjs/country-flag-emoji-polyfill) (MIT). This project is not part of Jellyfin.
 
 ## License
 
