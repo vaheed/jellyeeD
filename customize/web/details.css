@@ -56,7 +56,10 @@ html #itemDetailPage .detailRibbon { background: none !important; }
 .moonComments .rate { display: flex; flex-wrap: wrap; align-items: center; margin: 0 0 .8rem; }
 .moonComments .rate > span { margin-inline-end: .7rem; color: var(--moon-soft); }
 .moonComments .star { width: 2.6rem; height: 2.6rem; padding: 0; border: 0; background: none; color: #6f6d68; font: 1.7rem/1 sans-serif; cursor: pointer; }
-.moonComments .star.on, .moonComments .rate:hover .star:hover { color: #ffcb52; }
+.moonComments .star.on { color: #ffcb52; }
+/* Point at the fourth star and all four light up */
+@media (hover: hover) { .moonComments .rate:has(.star:hover) .star { color: #ffcb52; } .moonComments .rate .star:hover ~ .star { color: #6f6d68; } }
+.moonComments .rate:has(.star:focus-visible) .star { color: #ffcb52; } .moonComments .rate .star:focus-visible ~ .star { color: #6f6d68; }
 .moonComments .off { margin-inline-start: .7rem; min-height: 2.4rem; padding: 0; border: 0; background: none; color: var(--moon-soft); font: inherit; font-size: .87rem; cursor: pointer; }
 .moonComments .off:hover { color: #fff; text-decoration: underline; } .moonComments .off[hidden] { display: none; }
 .moonComments .by .stars { font-size: .9rem; color: #ffcb52; }
