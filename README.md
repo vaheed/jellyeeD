@@ -124,7 +124,9 @@ They work in web browsers and in apps that show the web page of the server. TV a
 
 **Icon.** `customize/web/icon.png` is shown in the browser tab and on the home screen of a phone. Put your own square picture there, 512 by 512 pixels, to change it.
 
-**Home page.** Point at a poster and the top of the page shows its picture, story, cast and ratings. The large pictures are only titles that were added in the last month, or in the last two or three months when there are fewer than 8. They change every day, and so do the top 10, the other suggestions and the order of the rows. Titles that came in during the last three days stay first in the "New in" rows. Each user sees only the libraries they may see. The home sections in the user's settings are not used. To change or remove a row, look for its title in `customize/web/home.js`.
+**Home page.** The large pictures at the top are only titles that were added in the last month, or in the last two or three months when there are fewer than 8. Below them come the new titles of each library, Up Next and the live TV channels that people watch most. The large pictures, the top 10, the other suggestions and their order change every day. Titles that came in during the last three days stay first in the "New in" rows. "Loved by our users" is shown when at least 10 titles have a good rating, and countries with the most titles come first. Each user sees only the libraries they may see. The home sections in the user's settings are not used. To change or remove a row, look for its title in `customize/web/home.js`.
+
+**Photos of people.** Jellyfin gets the photo of an actor only when somebody opens that person. The page of a movie or show asks for the missing photos by itself, so they can take some seconds the first time. People without a photo on TMDB keep the plain icon.
 
 **Ratings.** They are the ones that Jellyfin's own OMDb plugin downloaded for your library, so keep that plugin on. Shows usually have only the IMDb rating. A new title gets its ratings about 15 minutes after Jellyfin added it.
 
