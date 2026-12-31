@@ -5,7 +5,7 @@
   document.documentElement.setAttribute("data-culture", fa ? "fa" : "en-us");
   /* The site name in place of Jellyfin's logo while the page loads, and in place of "Jellyfin" as the title of the browser tab. */
   var site = document.currentScript && document.currentScript.getAttribute("data-site") || location.hostname;
-  var splash = '.splashLogo{position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:0!important;width:auto!important;height:auto!important;margin:0!important;transform:none!important;background:#101010!important;display:flex;align-items:center;justify-content:center}' +
+  var splash = '.splashLogo{position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:0!important;width:auto!important;height:auto!important;margin:0!important;transform:none!important;background:#0d1017!important;display:flex;align-items:center;justify-content:center}' +
     '.splashLogo::after{content:"' + site.replace(/[^a-z0-9.-]/gi, "") + '";direction:ltr;color:#fff;font:600 clamp(1.4rem,5vw,2.4rem)/1.2 "Noto Sans",system-ui,sans-serif;letter-spacing:.01em}';
   function title() { if (document.title === "Jellyfin") document.title = site; }
   /* Vazir font: the whole site in Farsi, and the Farsi button in English. Icon fonts are left alone. */

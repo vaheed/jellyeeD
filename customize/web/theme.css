@@ -1,0 +1,70 @@
+/* Moonlight: a dark, moonlit look in the style of Plex for every page of Jellyfin. Loaded by nginx after Jellyfin's own styles.
+   It sets Jellyfin's own color variables, so new pages of a later version get the colors too. Nothing here loads from the internet.
+   To change the colors, change the values below. */
+:root, [data-theme] {
+  --moon-bg: #0d1017; --moon-bg-rgb: 13, 16, 23; --moon-paper: #171b26; --moon-raised: #232938; --moon-line: rgba(200, 212, 255, .12);
+  --moon-accent: #8fa8ff; --moon-accent-rgb: 143, 168, 255; --moon-on-accent: #0b1020; --moon-text: #f3f5fb; --moon-soft: #a9b1c6; --moon-radius: .5rem;
+  --jf-palette-primary-main: var(--moon-accent) !important; --jf-palette-primary-light: #b3c3ff !important; --jf-palette-primary-dark: #a8bcff !important;
+  --jf-palette-primary-contrastText: var(--moon-on-accent) !important; --jf-palette-primary-mainChannel: 143 168 255 !important; --jf-palette-primary-contrastTextChannel: 11 16 32 !important;
+  --jf-palette-secondary-main: var(--moon-accent) !important; --jf-palette-secondary-light: #b3c3ff !important; --jf-palette-secondary-dark: #a8bcff !important;
+  --jf-palette-secondary-contrastText: var(--moon-on-accent) !important; --jf-palette-secondary-mainChannel: 143 168 255 !important;
+  --jf-palette-background-default: var(--moon-bg) !important; --jf-palette-background-paper: var(--moon-paper) !important; --jf-palette-background-defaultImage: none !important;
+  --jf-palette-background-defaultChannel: 13 16 23 !important; --jf-palette-background-paperChannel: 23 27 38 !important;
+  --jf-palette-AppBar-defaultBg: var(--moon-bg) !important; --jf-palette-AppBar-gradient: none !important; --jf-palette-AppBar-transparentBg: rgba(13, 16, 23, .55) !important;
+  --jf-palette-text-primary: var(--moon-text) !important; --jf-palette-text-secondary: var(--moon-soft) !important; --jf-palette-text-primaryChannel: 243 245 251 !important; --jf-palette-text-secondaryChannel: 169 177 198 !important;
+  --jf-palette-action-active: var(--moon-text) !important; --jf-palette-action-hover: rgba(200, 212, 255, .08) !important; --jf-palette-action-selected: rgba(200, 212, 255, .16) !important; --jf-palette-action-focus: rgba(200, 212, 255, .14) !important;
+  --jf-palette-divider: var(--moon-line) !important; --jf-palette-SnackbarContent-bg: var(--moon-raised) !important; --jf-palette-SnackbarContent-color: var(--moon-text) !important;
+  --jf-palette-Button-inheritContainedBg: var(--moon-raised) !important; --jf-palette-Button-inheritContainedHoverBg: #2f3749 !important; --jf-palette-Avatar-defaultBg: #3a4568 !important;
+  --jf-palette-FilledInput-bg: rgba(200, 212, 255, .08) !important; --jf-palette-FilledInput-hoverBg: rgba(200, 212, 255, .12) !important; --jf-palette-FilledInput-borderColor: rgba(200, 212, 255, .16) !important;
+  --jf-palette-common-background: var(--moon-bg) !important; --jf-card-borderRadius: var(--moon-radius) !important;
+}
+* { scrollbar-color: #39425a transparent !important; }
+html { color-scheme: dark; }
+/* Colors that Jellyfin writes without a variable */
+html .collapseContent, html .formDialogFooter:not(.formDialogFooter-clear), html .formDialogHeader:not(.formDialogHeader-clear), html .paperList, html .visualCardBox, html .cardBox:not(.visualCardBox) .cardPadder { background-color: var(--moon-paper); }
+html .cardPadder .cardImageIcon { color: #4b5673; }
+html .programCell-active { background: var(--moon-raised) !important; }
+html .defaultCardBackground1, html .defaultCardBackground2, html .defaultCardBackground3, html .defaultCardBackground4, html .defaultCardBackground5 { background-color: #1c2233; }
+
+/* Header and menu */
+html .skinHeader-withBackground, html .detailRibbon { background-image: none; }
+html .mainDrawer { background-color: var(--moon-paper); }
+html .navMenuOption { margin: .1rem .5rem; border-radius: var(--moon-radius); }
+html .navMenuOption-selected { background: rgba(var(--moon-accent-rgb), .18) !important; color: #fff; }
+
+/* Posters */
+html .cardScalable, html .cardImageContainer, html .cardOverlayContainer { border-radius: var(--moon-radius); }
+html .cardBox:not(.visualCardBox) .cardScalable { box-shadow: 0 .35rem 1rem rgba(0, 0, 0, .35); }
+html .cardText:not(.cardText-secondary) { color: var(--moon-text); }
+html .cardOverlayContainer { background: linear-gradient(to top, rgba(var(--moon-bg-rgb), .85), rgba(var(--moon-bg-rgb), .3)); }
+@media (hover: hover) and (pointer: fine) {
+  html.layout-desktop .card:hover .cardBox:not(.visualCardBox) .cardScalable { outline: 2px solid var(--moon-accent); outline-offset: 2px; }
+}
+html .itemProgressBar { background: rgba(255, 255, 255, .25); }
+html .innerCardFooter { border-radius: 0 0 var(--moon-radius) var(--moon-radius); }
+html .sectionTitle { color: var(--moon-text); font-weight: 600; }
+
+/* Forms, buttons, dialogs */
+html .raised, html .fab, html .button-submit, html .emby-input, html .emby-textarea, html .emby-select-withcolor { border-radius: var(--moon-radius); }
+html .dialog:not(.dialog-fullscreen):not(.dialog-fullscreen-lowres) { border: 1px solid var(--moon-line); border-radius: .75rem; }
+html .actionSheet, html .MuiMenu-paper { background-color: var(--moon-paper) !important; }
+html .actionSheetMenuItem:hover { background: var(--jf-palette-action-hover); }
+:focus-visible { outline-color: var(--moon-accent); }
+
+/* Page of a movie or show */
+html .detailPagePrimaryContainer .itemName, html .itemName.infoText { color: #fff; }
+html.layout-desktop .detailRibbon, html.layout-mobile .detailRibbon { background: rgba(var(--moon-bg-rgb), .72); }
+html .detailPageWrapperContainer { background-color: transparent; }
+html .backgroundContainer.withBackdrop { opacity: 1; background: linear-gradient(to right, rgba(var(--moon-bg-rgb), .94), rgba(var(--moon-bg-rgb), .8)); }
+html[dir="rtl"] .backgroundContainer.withBackdrop { background: linear-gradient(to left, rgba(var(--moon-bg-rgb), .94), rgba(var(--moon-bg-rgb), .8)); }
+html .detailImageContainer .cardScalable { box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, .55); }
+html .mainDetailButtons .btnPlay, html .mainDetailButtons .btnReplay { background: #fff; color: #0b1020; border-radius: var(--moon-radius); }
+html .mainDetailButtons .btnPlay:hover, html .mainDetailButtons .btnPlay:focus, html .mainDetailButtons .btnReplay:hover, html .mainDetailButtons .btnReplay:focus { background: #dfe5ff !important; color: #0b1020 !important; }
+
+/* Player */
+html .osdPoster img { border-radius: var(--moon-radius); }
+html .videoOsdBottom { background: linear-gradient(to top, rgba(var(--moon-bg-rgb), .95), rgba(var(--moon-bg-rgb), 0)); }
+html .nowPlayingBar { background: var(--moon-paper); border-top: 1px solid var(--moon-line); }
+
+/* Farsi: Jellyfin puts the space of these icons on the wrong side */
+html[dir="rtl"] .MuiButton-startIcon { margin-left: 8px; margin-right: -4px; }
