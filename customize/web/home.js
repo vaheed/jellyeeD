@@ -120,7 +120,7 @@
     if (logo) { var l = img(picture(logo[0], logo[1], logo[2], 380), true); l.className = "moonLogo"; l.alt = name; l.onerror = function () { h.textContent = name; }; h.appendChild(l); } else h.textContent = name;
     a.appendChild(h); if (ep) a.appendChild(el("p", "moonSub", i.Name)); if (live) { var p = el("p", "moonFacts"); p.appendChild(el("span", "moonLive", t("Live"))); p.appendChild(el("bdi", "", i.Name)); p.appendChild(el("bdi", "", t("Channel {0}", i.Number || i.ChannelNumber || ""))); a.appendChild(p); } else a.appendChild(facts(i));
     if (i.Overview) { var o = el("p", "moonText", i.Overview); o.dir = "auto"; a.appendChild(o); }
-    var cast = (i.People || []).filter(function (x) { return x.Type === "Actor"; }).slice(0, 4).map(function (x) { return x.Name; }).join(farsi() ? "، " : ", "), who = el("p", "moonCast", cast); a.appendChild(who);
+    var cast = (i.People || []).filter(function (x) { return x.Type === "Actor"; }).slice(0, 4).map(function (x) { return "\u2068" + x.Name + "\u2069"; }).join(farsi() ? "، " : ", "), who = el("p", "moonCast", cast); a.appendChild(who);
     var play = el("button", "moonButton play itemAction"); play.type = "button"; play.setAttribute("data-action", live ? "play" : "resume"); play.appendChild(icon("play_arrow")); play.appendChild(document.createTextNode(t(live ? "Watch" : i.UserData && i.UserData.PlaybackPositionTicks ? "Resume" : "Play"))); b.appendChild(play);
     if (!live) { var info = el("a", "moonButton", t("More info")); info.href = link(i); b.appendChild(info); }
     a.appendChild(b); s.appendChild(a); return s;
@@ -161,7 +161,7 @@
       e.preventDefault(); e.stopPropagation(); c.focus({ preventScroll: true }); c.scrollIntoView({ block: "center", behavior: "smooth" });
     }, true);
     home.insertBefore(box, home.firstChild); home.hero = box; if (slides.length) show(0); rated(box, found);
-    found.forEach(function (i, n) { full(i.Id).then(function (f) { slides[n].querySelector(".moonCast").textContent = (f.People || []).filter(function (x) { return x.Type === "Actor"; }).slice(0, 4).map(function (x) { return x.Name; }).join(farsi() ? "، " : ", "); }).catch(function () {}); });
+    found.forEach(function (i, n) { full(i.Id).then(function (f) { slides[n].querySelector(".moonCast").textContent = (f.People || []).filter(function (x) { return x.Type === "Actor"; }).slice(0, 4).map(function (x) { return "\u2068" + x.Name + "\u2069"; }).join(farsi() ? "، " : ", "); }).catch(function () {}); });
   }
 
   /* Ratings, clean genres and countries from our own server, see customize/comments.py and customize/browse.py */
