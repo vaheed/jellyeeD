@@ -289,7 +289,7 @@
       function url(v) { return v.CollectionType === "livetv" ? LIVE : v.CollectionType === "movies" ? "#/movies?topParentId=" + v.Id + "&collectionType=movies" : v.CollectionType === "tvshows" ? "#/tv?topParentId=" + v.Id + "&collectionType=tvshows" : "#/list?parentId=" + v.Id + "&serverId=" + v.ServerId; }
       var media = views.filter(function (v) { return v.CollectionType === "movies" || v.CollectionType === "tvshows" || v.CollectionType === "homevideos" || !v.CollectionType; });
       var live = views.filter(function (v) { return v.CollectionType === "livetv"; })[0];
-      /* The newest first, and only titles that came out in the last year. */
+      /* The newest first, and titles that came out in the last year before older ones. */
       media.forEach(function (v, n) { later(row(rows, "", fresh(v.Name), function () {
         return kept(user, "Items/Latest", { userId: user, parentId: v.Id, limit: 60, imageTypeLimit: 1, enableImageTypes: "Primary", fields: "DateCreated" }).then(items).then(function (l) {
           var seen = {}, last = l.filter(function (i) { var k = i.SeriesId || i.Id; return Date.now() - Math.max(out(i), (shows[k] || {}).aired || 0) < 31536e6 && !seen[k] && (seen[k] = true); }).slice(0, 24);
@@ -297,6 +297,12 @@
           var part = last.filter(function (i) { return i.SeriesId; }).map(function (i) { return i.SeriesId; });
           return (part.length ? find({ includeItemTypes: "Series", ids: part.join(",") }) : Promise.resolve([])).then(items).then(function (x) {
             return last.map(function (i) { var s = i.SeriesId ? x.filter(function (y) { return y.Id === i.SeriesId; })[0] : i; if (s && s.Type === "Series") s.more = Date.now() - Date.parse(s.PremiereDate) > 31536e6; return s; }).filter(Boolean);
+          }).then(function (l) {
+            /* A row is never nearly empty: after the new titles come the next newest ones of the library. */
+            if (l.length >= 12) return l;
+            return find({ parentId: v.Id, includeItemTypes: "Movie,Series,Video", sortBy: "PremiereDate,ProductionYear", sortOrder: "Descending", maxPremiereDate: new Date(Math.floor(Date.now() / 864e5) * 864e5).toISOString(), limit: 24 }).then(items).then(function (x) {
+              return l.concat(x.filter(function (i) { return !l.some(function (y) { return y.Id === i.Id; }); })).slice(0, 12);
+            });
           });
         }); }, { href: url(v) })); });
       later(home.next = row(rows, "wide", t("Up Next"), upNext));
