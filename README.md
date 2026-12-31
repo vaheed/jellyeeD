@@ -112,7 +112,7 @@ It downloads the version, makes a backup, starts the new version and checks it. 
 
 `{SITE}` and `{LOGIN_TEXT}` in `login.txt` are filled in from `.env`. Login text and CSS typed in the Jellyfin dashboard are replaced by these files when `customize` starts.
 
-Common library names, for example Movies or Persian TV shows, are shown in Farsi to people who use Farsi. For another name, add it to `LIBRARIES` in `customize/web/names.js`.
+Common library names, for example Movies or Persian TV shows, are shown in Farsi to people who use Farsi, also in the title of the browser tab. For another name, add it to `LIBRARIES` in `customize/web/names.js`.
 
 To add another language, add a word list like `FA` in `customize/signup.py` and the matching words in `customize/web/live.js`.
 
@@ -126,7 +126,7 @@ They work in web browsers and in apps that show the web page of the server. TV a
 
 **Icon.** `customize/web/icon.png` is shown in the browser tab and on the home screen of a phone. Put your own square picture there, 512 by 512 pixels, to change it.
 
-**Home page.** The large pictures at the top are only titles that were added in the last month and came out in the last year. When there are fewer than 8, it looks back two or three months, and then also at older titles. A show counts from the day its newest episode was added, not from the date of its folder, so copying a disk does not make old shows new. An older show with new episodes has the label "New episodes". Below them come the new titles of each library, Up Next and the live TV channels that people watch most. The large pictures, the top 10, the other suggestions and their order change every day. Titles that came in during the last three days stay first in the "New in" rows. "Loved by our users" is shown when at least 10 titles have a good rating, and countries with the most titles come first. Each user sees only the libraries they may see. The home sections in the user's settings are not used. To change or remove a row, look for its title in `customize/web/home.js`.
+**Home page.** The large pictures at the top are only titles that were added in the last month and came out in the last year. When there are fewer than 8, it looks back two or three months, and then also at older titles. A show counts from the day its newest episode was added, not from the date of its folder, so copying a disk does not make old shows new. An older show with new episodes has the label "New episodes". Below them come the new titles of each library, Up Next and the live TV channels that people watch most. The large pictures, the top 10, the other suggestions and their order change every day. The "New in" rows show what came in last, and only titles that came out in the last year. A library with fewer than 8 of them is filled up with its next newest releases. "Loved by our users" is shown when at least 10 titles have a good rating, and countries with the most titles come first. Each user sees only the libraries they may see. The home sections in the user's settings are not used. To change or remove a row, look for its title in `customize/web/home.js`.
 
 **Photos of people.** Jellyfin gets the photo of an actor only when somebody opens that person. The page of a movie or show asks for the missing photos by itself, so they can take some seconds the first time. People without a photo on TMDB keep the plain icon.
 
