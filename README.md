@@ -6,6 +6,11 @@ A ready-to-run [Jellyfin](https://jellyfin.org) server in one folder. Jellyfin i
 
 - Signup page with email and mobile number, and an admin page to disable or delete users, set a new password or close signup
 - Forgot password by email
+- Moonlight, a dark theme in the style of Plex for every page, the player and the signup pages
+- A home page in the style of Apple TV for every user: large pictures of the newest titles, Up Next, new in each library, just released, live TV, top 10, because you watched, favorites and genres
+- Ratings of IMDb, Rotten Tomatoes and Metacritic on each movie and show
+- Comments on every movie, show, season and episode, with spoilers blurred until somebody chooses to see them
+- Everything of the theme, the home page and the comments comes from your own server, nothing from other sites
 - Farsi and English, right-to-left pages and the Vazirmatn font
 - Own login page text, buttons and colors
 - Login page with wallpapers of the latest TV shows, a new one every 30 seconds, and the same look on the signup, forgot password and apps pages
@@ -20,9 +25,9 @@ A ready-to-run [Jellyfin](https://jellyfin.org) server in one folder. Jellyfin i
 
 | Container | What it does | Listens on |
 |---|---|---|
-| `nginx` | HTTPS, and adds one script to Jellyfin's web page | 80, 443, 8096, 8920 |
+| `nginx` | HTTPS, and adds the theme and scripts to Jellyfin's web page | 80, 443, 8096, 8920 |
 | `jellyfin` | The official Jellyfin image | 127.0.0.1:18097 |
-| `customize` | Signup, forgot password, login page, live TV list | 127.0.0.1:18098 |
+| `customize` | Signup, forgot password, login page, comments, ratings, live TV list | 127.0.0.1:18098 |
 
 ## Files
 
@@ -32,7 +37,8 @@ A ready-to-run [Jellyfin](https://jellyfin.org) server in one folder. Jellyfin i
 | `docker-compose.yml` | The three containers |
 | `install.sh`, `upgrade.sh` | Install, and upgrade Jellyfin |
 | `config/` | First settings for a new Jellyfin: network and playback |
-| `customize/` | Signup, languages, font, login page look, live TV |
+| `customize/` | Signup, languages, font, login page look, comments, live TV |
+| `customize/web/` | Theme, home page, and the page of a movie or show |
 | `nginx/` | Addresses, HTTPS, blocked paths |
 | `host/` | Start at boot, and optional network tuning |
 | `data/`, `backups/` | Users, passwords, posters, database. Private |
@@ -78,12 +84,12 @@ Set `MEDIA_CHECK` in `.env` to a folder inside the share. Jellyfin waits until i
 
     ./upgrade.sh 12.5
 
-It downloads the version, makes a backup, starts the new version and checks it. If it does not start, the old version and its data come back. Then check the New account button, the فارسی button, one login and one movie. Delete old files in `backups/` when the disk gets full.
+It downloads the version, makes a backup, starts the new version and checks it. If it does not start, the old version and its data come back. Then check the home page, the New account button, the فارسی button, one login and one movie. Delete old files in `backups/` when the disk gets full.
 
 **These customizations.**
 
     git pull
-    docker compose up -d --build
+    ./install.sh
     docker compose restart customize nginx
 
 ## Customize
@@ -95,12 +101,33 @@ It downloads the version, makes a backup, starts the new version and checks it. 
 | Buttons and colors of the login page | `customize/login.txt`, `customize/login.css` | `docker compose restart customize` |
 | Links on the Apps page | `customize/signup.py` | `docker compose restart customize` |
 | Live TV channels: order, add, hide | `customize/tv-channels.txt` | `docker compose restart customize` |
-| Farsi button and font | `customize/web/` | nothing, refresh the page |
+| Farsi button and font | `customize/web/live.js` | nothing, refresh the page |
+| Colors of the theme | `customize/web/theme.css` | nothing, refresh the page |
+| Rows of the home page | `customize/web/home.js`, `customize/web/home.css` | nothing, refresh the page |
+| Comments and ratings | `customize/comments.py`, `customize/web/details.js` | `docker compose restart customize` |
 | nginx | `nginx/` | `docker compose restart nginx` |
 
 `{SITE}` and `{LOGIN_TEXT}` in `login.txt` are filled in from `.env`. Login text and CSS typed in the Jellyfin dashboard are replaced by these files when `customize` starts.
 
 To add another language, add a word list like `FA` in `customize/signup.py` and the matching words in `customize/web/live.js`.
+
+### Theme, home page and comments
+
+nginx adds these files to Jellyfin's page. Jellyfin itself is not changed and no plugin is needed, so an upgrade keeps them. `upgrade.sh` checks that they are still there. If the home page cannot load, Jellyfin's own home page is shown.
+
+They work in web browsers and in apps that show the web page of the server. TV apps with their own screens, for example on Android TV, keep their own look.
+
+**Theme.** The colors are at the top of `customize/web/theme.css`. The theme is used for everybody, also for people who chose another theme in their settings.
+
+**Home page.** Each user sees only the libraries they may see. The home sections in the user's settings are not used. To change or remove a row, look for its title in `customize/web/home.js`.
+
+**Ratings.** They are the ones that Jellyfin's own OMDb plugin downloaded for your library, so keep that plugin on. Shows usually have only the IMDb rating. A new title gets its ratings about 15 minutes after Jellyfin added it.
+
+**Comments.** Only people who can open a title can read and write its comments, and the username is shown. The writer has to say if the comment gives away the story. Other people can mark a comment as a spoiler too, and then it is blurred for everybody. Writers can delete their own comments and Jellyfin admins can delete all. The limits are 1000 characters and 5 comments a minute. Comments are in `data/signup/signups.db`.
+
+To turn a part off, remove its file from the two `sub_filter` lines in `nginx/jellyfin.conf.template` and run `docker compose restart nginx`.
+
+The only thing that the pages load from another site is Jellyfin's own Google Cast script, for the Cast button in Chrome.
 
 ### Login page wallpapers
 
