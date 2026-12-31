@@ -1,9 +1,9 @@
 /* The page of a movie, show, season or episode: picture behind the page, ratings and comments. Used by details.js */
-.moonBack { position: absolute; z-index: -1; top: 0; left: 0; right: 0; height: 100vh; background: center 20% / cover; opacity: 0; transition: opacity .8s; pointer-events: none; }
+.moonBack { position: absolute; z-index: -1; top: -3.4rem; inset-inline-end: 0; width: 68%; height: min(78vh, 44vw); background: center 20% / cover; opacity: 0; transition: opacity .8s; pointer-events: none; --side: to right;
+  -webkit-mask: linear-gradient(var(--side), transparent, rgba(0, 0, 0, .35) 28%, #000 60%), linear-gradient(to top, transparent, #000 42%); -webkit-mask-composite: source-in; mask: linear-gradient(var(--side), transparent, rgba(0, 0, 0, .35) 28%, #000 60%), linear-gradient(to top, transparent, #000 42%); mask-composite: intersect; }
+[dir="rtl"] .moonBack { --side: to left; }
 .moonBack.on { opacity: 1; }
-.moonBack::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, var(--moon-bg), rgba(var(--moon-bg-rgb), .72) 50%, rgba(var(--moon-bg-rgb), .05)), linear-gradient(to right, rgba(var(--moon-bg-rgb), .85), rgba(var(--moon-bg-rgb), .5) 50%, rgba(var(--moon-bg-rgb), 0)); }
-[dir="rtl"] .moonBack::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, var(--moon-bg), rgba(var(--moon-bg-rgb), .72) 50%, rgba(var(--moon-bg-rgb), .05)), linear-gradient(to left, rgba(var(--moon-bg-rgb), .85), rgba(var(--moon-bg-rgb), .5) 50%, rgba(var(--moon-bg-rgb), 0)); }
-.layout-mobile .moonBack { display: none; }   /* Jellyfin shows the picture at the top there */
+.layout-mobile .moonBack { width: 100%; height: 62vh; -webkit-mask: linear-gradient(to top, transparent, rgba(0, 0, 0, .3) 28%, #000 62%); mask: linear-gradient(to top, transparent, rgba(0, 0, 0, .3) 28%, #000 62%); }
 #itemDetailPage { position: relative; isolation: isolate; }
 #itemDetailPage .detailPageWrapperContainer, #itemDetailPage .detailPagePrimaryContainer, #itemDetailPage .detailPagePrimaryContent, #itemDetailPage .detailPageSecondaryContainer { background: none !important; }
 #itemDetailPage { overflow-x: clip; }   /* Jellyfin's rows can make this page too wide */
@@ -11,10 +11,10 @@ html #itemDetailPage .detailRibbon { background: none !important; }
 #itemDetailPage .mainDetailButtons .btnReplay { margin-inline-start: .5rem; }
 
 .moonRatings { display: flex; flex-wrap: wrap; gap: .5rem; margin: .2rem 0 .8rem; padding: 0; list-style: none; }
-.moonRatings li { display: flex; white-space: nowrap; align-items: baseline; gap: .45rem; padding: .35rem .7rem; border-radius: var(--moon-radius); background: rgba(34, 50, 59, .85); color: var(--moon-soft); font-size: .9rem; }
+.moonRatings li { display: flex; white-space: nowrap; align-items: baseline; gap: .45rem; padding: .35rem .7rem; border-radius: var(--moon-radius); background: rgba(0, 0, 0, .35); color: var(--moon-soft); font-size: .9rem; }
 .moonRatings b { font-size: 1.05rem; color: #fff; }
 .moonTags { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 .8rem; padding: 0; list-style: none; }
-.moonTags a { display: inline-flex; align-items: center; gap: .4rem; min-height: 2rem; box-sizing: border-box; padding: .2rem .8rem; border: 1px solid rgba(190, 216, 230, .28); border-radius: var(--moon-radius); color: #d8e1e5; font-size: .9rem; text-decoration: none; }
+.moonTags a { display: inline-flex; align-items: center; gap: .4rem; min-height: 2rem; box-sizing: border-box; padding: .2rem .8rem; border: 1px solid rgba(255, 255, 255, .28); border-radius: var(--moon-radius); color: #dddbd7; font-size: .9rem; text-decoration: none; }
 .moonTags a:hover { border-color: var(--moon-accent); color: #fff; } .moonTags a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .moonTags .moonFlag { font-size: 1.15rem; }
 .moonTagged .detailsGroupItem:has(a[href*="genreId="]), .moonTagged .genresGroup { display: none !important; }
@@ -24,7 +24,7 @@ html #itemDetailPage .detailRibbon { background: none !important; }
 .moonComments { max-width: 52rem; margin: 2.2rem 0 1rem; padding-inline-end: max(env(safe-area-inset-right), 3.3%); color: var(--moon-text); }
 .moonComments h2 { margin: 0 0 1rem; font-size: 1.4rem; font-weight: 600; }
 .moonComments form { margin: 0 0 1.6rem; }
-.moonComments textarea { display: block; box-sizing: border-box; width: 100%; min-height: 5.5rem; padding: .75rem .9rem; resize: vertical; border: 1px solid #5f7885; border-radius: var(--moon-radius); background: var(--moon-paper); color: #fff; font: inherit; line-height: 1.5; }
+.moonComments textarea { display: block; box-sizing: border-box; width: 100%; min-height: 5.5rem; padding: .75rem .9rem; resize: vertical; border: 1px solid #7b7a76; border-radius: var(--moon-radius); background: var(--moon-paper); color: #fff; font: inherit; line-height: 1.5; }
 .moonComments textarea:focus { outline: 2px solid var(--moon-accent); outline-offset: 0; border-color: transparent; }
 .moonComments textarea::placeholder { color: var(--moon-soft); opacity: 1; }
 .moonComments fieldset { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1.3rem; margin: .8rem 0; padding: 0; border: 0; }
@@ -32,7 +32,7 @@ html #itemDetailPage .detailRibbon { background: none !important; }
 .moonComments label { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.4rem; cursor: pointer; }
 .moonComments input { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--moon-accent); }
 .moonComments .send { min-height: 2.75rem; padding: 0 1.4rem; border: 0; border-radius: var(--moon-radius); background: var(--moon-accent); color: var(--moon-on-accent); font: inherit; font-weight: 600; cursor: pointer; }
-.moonComments .send:hover { background: #96d3ee; }
+.moonComments .send:hover { background: #f6c14b; }
 .moonComments .send:disabled { opacity: .6; cursor: default; }
 .moonComments .wrong { margin: .7rem 0; color: #ffb4ab; }
 .moonComments .wrong:empty { display: none; }
@@ -55,8 +55,51 @@ html #itemDetailPage .detailRibbon { background: none !important; }
 
 .moonComments .rate { display: flex; flex-wrap: wrap; align-items: center; margin: 0 0 .8rem; }
 .moonComments .rate > span { margin-inline-end: .7rem; color: var(--moon-soft); }
-.moonComments .star { width: 2.6rem; height: 2.6rem; padding: 0; border: 0; background: none; color: #566d79; font: 1.7rem/1 sans-serif; cursor: pointer; }
+.moonComments .star { width: 2.6rem; height: 2.6rem; padding: 0; border: 0; background: none; color: #6f6d68; font: 1.7rem/1 sans-serif; cursor: pointer; }
 .moonComments .star.on, .moonComments .rate:hover .star:hover { color: #ffcb52; }
 .moonComments .off { margin-inline-start: .7rem; min-height: 2.4rem; padding: 0; border: 0; background: none; color: var(--moon-soft); font: inherit; font-size: .87rem; cursor: pointer; }
 .moonComments .off:hover { color: #fff; text-decoration: underline; } .moonComments .off[hidden] { display: none; }
 .moonComments .by .stars { font-size: .9rem; color: #ffcb52; }
+
+/* The layout of Plex: no poster, the picture at the side, then title, facts, story, people, scores and buttons. details.js adds .moonPlex to titles with a picture. */
+#itemDetailPage.moonPlex .detailImageContainer, #itemDetailPage.moonPlex > .detailLogo, #itemDetailPage.moonPlex .itemBackdrop { display: none !important; }
+.moonPlex .detailPageWrapperContainer { display: flex; flex-direction: column; margin: 0; padding-top: 5.2rem; }
+.moonPlex .detailPagePrimaryContainer, .moonPlex .detailRibbon, .moonPlex .detailPagePrimaryContent, .moonPlex .detailPagePrimaryContent > .detailSection, .moonPlex .detailSectionContent { display: contents; }
+.moonPlex { --pad: max(env(safe-area-inset-left), 3.3%); }
+.moonPlex .detailPageWrapperContainer .infoWrapper, .moonPlex .moonTitle, .moonPlex .overview, .moonPlex .overview-controls, .moonPlex .itemDetailsGroup, .moonPlex .moonRatings, .moonPlex .moonTags, .moonPlex .mainDetailButtons, .moonPlex .trackSelections, .moonPlex .itemTags, .moonPlex .itemExternalLinks, .moonPlex .recordingFields, .moonPlex .detailSectionContent > p:not(.overview) { box-sizing: border-box; width: auto; max-width: 56rem; margin: 0 var(--pad) .9rem !important; padding: 0 !important; }
+.moonPlex .detailPageWrapperContainer > * , .moonPlex .detailSection > * { flex: 0 0 auto; }
+.moonPlex .moonTitle { order: 0; } .moonPlex .infoWrapper { order: 1; } .moonPlex .overview { order: 2; max-width: 44rem !important; font-size: 1.05rem; line-height: 1.55; color: #e4e2de; text-shadow: 0 1px 3px rgba(0, 0, 0, .6); } .moonPlex .overview-controls { order: 2; }
+.moonPlex .overview p { margin: 0; }
+.moonPlex .itemDetailsGroup { order: 3; } .moonPlex .moonRatings { order: 4; } .moonPlex .moonTags { order: 5; } .moonPlex .mainDetailButtons { order: 6; } .moonPlex .trackSelections { order: 7; } .moonPlex .recordingFields { order: 7; }
+.moonPlex .detailSectionContent > .verticalSection, .moonPlex .detailSectionContent > .collectionItems { order: 8; margin-inline: var(--pad); } .moonPlex .detailPageSecondaryContainer { order: 9; padding-top: .4rem; }
+.moonPlex .itemTags { order: 10; font-size: .87rem; } .moonPlex .itemExternalLinks { order: 11; font-size: .87rem; } .moonPlex .tagline, .moonPlex .detailSectionContent > .itemGenres { display: none; }
+.moonPlex .moonTitle img { display: block; max-width: min(24rem, 70vw); max-height: 8rem; object-fit: contain; object-position: left bottom; filter: drop-shadow(0 2px 10px rgba(0, 0, 0, .5)); } [dir="rtl"] .moonPlex .moonTitle img { object-position: right bottom; }
+.moonPlex.moonLogoOn .nameContainer > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+html .moonPlex .nameContainer .itemName { margin: 0 0 .3rem; } html .moonPlex .nameContainer h1.itemName { font-size: 2.3rem; font-weight: 600; letter-spacing: -.02em; } html .moonPlex .nameContainer .originalTitle { font-size: 1rem; font-weight: 500; color: #c9c7c3; }
+.moonPlex .itemMiscInfo { margin: .2rem 0 0; font-size: 1.05rem; color: #c9c7c3; } .moonPlex .mediaInfoOfficialRating { padding: .15rem .55rem; border: 0; border-radius: var(--moon-radius); background: rgba(0, 0, 0, .45); font-size: .85rem; font-weight: 600; }
+.moonPlex .itemDetailsGroup .detailsGroupItem { margin: 0 0 .25rem !important; } .moonPlex .detailsGroupItem .label { font-weight: 600; color: #c9c7c3; } .moonPlex .detailsGroupItem a { font-weight: 400; color: #c9c7c3; }
+.moonPlex .moonRatings li { padding: 0; background: none; } .moonPlex .moonRatings { gap: .5rem 1.5rem; }
+.moonRatings .sign { align-self: center; font-size: 1.05rem; line-height: 1; } .moonRatings .imdb .sign { padding: .16rem .35rem; border-radius: .2rem; background: #f5c518; color: #000; font-size: .75rem; font-weight: 800; letter-spacing: -.02em; } .moonRatings .meta .sign { padding: .2rem .4rem; border-radius: .2rem; background: #2f8f3a; color: #fff; font-size: .75rem; font-weight: 700; } .moonRatings .users .sign { color: var(--moon-accent); }
+.moonTags a { background: rgba(0, 0, 0, .25); border-color: transparent; }
+
+/* The buttons are tiles with their name below */
+.moonPlex .mainDetailButtons { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: flex-start; gap: .6rem 1.1rem; font-size: 1rem; }
+.moonPlex .mainDetailButtons .detailButton { display: flex; flex: 0 0 auto; flex-direction: column; justify-content: flex-start; width: 5rem; padding: 0 !important; margin: 0 !important; border-radius: .4rem; background: none !important; color: #b5b3af !important; }
+.moonPlex .detailButton .detailButton-content { width: 5rem; height: 3.2rem; border-radius: .4rem; background: rgba(255, 255, 255, .14); color: #fff; transition: background .15s, transform .15s; }
+.moonPlex .detailButton::after { content: attr(title); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin-top: .45rem; overflow: hidden; font-size: .8rem; font-weight: 500; line-height: 1.25; text-align: center; white-space: normal; }
+.moonPlex .detailButton:is(:hover, :focus) .detailButton-content { background: rgba(255, 255, 255, .28); } .moonPlex .detailButton:is(:hover, :focus)::after { color: #fff; }
+.moonPlex .detailButton:is(.btnPlay, .btnReplay) .detailButton-content { background: #fff; color: #151514; } .moonPlex .detailButton:is(.btnPlay, .btnReplay)::after { color: #fff; }
+.moonPlex .detailButton:is(.btnPlay, .btnReplay):is(:hover, :focus) .detailButton-content { transform: scale(1.06); box-shadow: 0 .4rem 1.2rem rgba(0, 0, 0, .5); }
+.moonPlex .detailButton:focus-visible { outline: none; } .moonPlex .detailButton:focus-visible .detailButton-content { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* Video, sound and subtitles are small labels */
+.moonPlex .trackSelections { display: flex; flex-wrap: wrap; gap: .5rem; } .moonPlex .trackSelections .selectContainer { max-width: none; margin: 0 !important; align-items: center; padding: .25rem .7rem; border-radius: var(--moon-radius); background: rgba(0, 0, 0, .3); font-size: .87rem; } .moonPlex .trackSelections .selectContainer.hide { display: none !important; }
+.moonPlex .trackSelections .selectContainer .selectLabel { flex: 0 0 auto; margin-inline: 0 .6rem; line-height: 1.75; color: #b5b3af; } .moonPlex .trackSelections .detailTrackSelect { color: #f2f1ef; }
+
+/* Phones */
+.layout-mobile .moonPlex .detailPageWrapperContainer { padding-top: 38vh; } .layout-mobile .moonPlex { --pad: 1.1rem; }
+.layout-mobile .moonPlex .moonTitle img { margin: 0 auto; object-position: center bottom; } .layout-mobile .moonPlex .itemMiscInfo { justify-content: center; }
+.layout-mobile .moonPlex .moonRatings, .layout-mobile .moonPlex .moonTags { justify-content: center; } .layout-mobile .moonPlex .overview { order: 7; } .layout-mobile .moonPlex .overview-controls { order: 7; } .layout-mobile .moonPlex .itemDetailsGroup { order: 8; } .layout-mobile .moonPlex .trackSelections { order: 8; }
+.layout-mobile .moonPlex .moonRatings { order: 2; } .layout-mobile .moonPlex .moonTags { order: 3; } .layout-mobile .moonPlex .mainDetailButtons { order: 6; justify-content: space-evenly; gap: .8rem .2rem; }
+.layout-mobile .moonPlex .detailButton:is(.btnPlay, .btnReplay) { flex: 1 0 100%; width: 100%; } .layout-mobile .moonPlex .detailButton:is(.btnPlay, .btnReplay) .detailButton-content { flex-direction: row; gap: .5rem; width: 100%; height: 3.2rem; border-radius: 2rem; font-weight: 600; } .layout-mobile .moonPlex .detailButton:is(.btnPlay, .btnReplay)::after { display: none; } .layout-mobile .moonPlex .detailButton:is(.btnPlay, .btnReplay) .detailButton-content::after { content: attr(data-name); font-size: 1.05rem; }
+.layout-mobile .moonPlex .detailButton:not(.btnPlay, .btnReplay) .detailButton-content { height: 2.4rem; background: none; }

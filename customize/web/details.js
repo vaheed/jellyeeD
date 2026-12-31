@@ -23,10 +23,10 @@
   function ratings(page, r, score) {
     var place = spot(page), list = el("ul", "moonRatings"), old = page.querySelector(".moonRatings");
     if (old) old.remove(); if (!place) return; var platforms = !!r; r = r || { imdb: null, tomatoes: null, metacritic: null };
-    function add(name, value, more) { if (value === null || value === undefined) return; var li = el("li"); li.appendChild(el("span", "", name)); var b = el("b", "", value); b.dir = "ltr"; li.appendChild(b); if (more) li.appendChild(el("span", "", more)); list.appendChild(li); }
-    add("IMDb", r.imdb && r.imdb.toFixed(1) + " / 10", r.votes ? t("{0} votes", new Intl.NumberFormat(farsi() ? "fa" : "en", { notation: "compact" }).format(r.votes)) : "");
-    add("Rotten Tomatoes", r.tomatoes === null ? null : r.tomatoes + "%"); add("Metacritic", r.metacritic === null ? null : r.metacritic + " / 100");
-    if (score && score.count) add(t("Our users"), "★ " + score.average.toFixed(1) + " / 5", t(score.count === 1 ? "{0} rating" : "{0} ratings", count(score.count)));
+    function add(name, value, more, kind, sign) { if (value === null || value === undefined) return; var li = el("li", kind), x = el("span", "sign", sign); x.setAttribute("aria-hidden", "true"); li.appendChild(x); li.title = name; li.appendChild(el("span", kind === "users" ? "" : "moonHidden", name)); var b = el("b", "", value); b.dir = "ltr"; li.appendChild(b); if (more) li.appendChild(el("span", "", more)); list.appendChild(li); }
+    add("IMDb", r.imdb && r.imdb.toFixed(1) + " / 10", r.votes ? t("{0} votes", new Intl.NumberFormat(farsi() ? "fa" : "en", { notation: "compact" }).format(r.votes)) : "", "imdb", "IMDb");
+    add("Rotten Tomatoes", r.tomatoes === null ? null : r.tomatoes + "%", "", "tomato", "🍅"); add("Metacritic", r.metacritic === null ? null : r.metacritic + " / 100", "", "meta", "MC");
+    if (score && score.count) add(t("Our users"), score.average.toFixed(1) + " / 5", t(score.count === 1 ? "{0} rating" : "{0} ratings", count(score.count)), "users", "★");
     if (!list.children.length) return;
     list.setAttribute("aria-label", t("Ratings")); put(place, list); page.classList.toggle("moonRated", platforms);
   }
@@ -78,15 +78,23 @@
     function load() { return call("GET", "comments?item=" + item).then(draw); }
     s.draw = draw; return s;
   }
-  function clean(page) { page.querySelectorAll(".moonBack,.moonRatings,.moonTags,.moonComments").forEach(function (x) { x.remove(); }); page.classList.remove("moonRated", "moonTagged"); }
+  function clean(page) { page.querySelectorAll(".moonBack,.moonTitle,.moonRatings,.moonTags,.moonComments").forEach(function (x) { x.remove(); }); page.classList.remove("moonRated", "moonTagged", "moonLogoOn"); }
   function update() {
     var page = document.querySelector("#itemDetailPage:not(.hide)"), m = /[?&]id=([0-9a-f]{32})/.exec(location.hash.replace(/([0-9a-f]{8})-([0-9a-f]{4})-([0-9a-f]{4})-([0-9a-f]{4})-([0-9a-f]{12})/i, "$1$2$3$4$5"));
-    if (!page || !m || !/^#\/details/.test(location.hash) || !window.ApiClient || page.moonItem === m[1]) return;
-    var item = m[1], api = window.ApiClient; page.moonItem = item; clean(page);
+    if (!page || !m || !/^#\/details/.test(location.hash) || !window.ApiClient || page.moonItem === m[1]) { if (page && m && page.moonItem === m[1] && page.moonPaint) page.moonPaint(); return; }
+    var item = m[1], api = window.ApiClient; page.moonItem = item; clean(page); page.classList.add("moonPlex");
     function here() { return page.moonItem === item && page.isConnected; }
     api.getItem(api.getCurrentUserId(), item).then(function (i) {
       if (!here()) return;
       var own = (i.BackdropImageTags || [])[0], up = (i.ParentBackdropImageTags || [])[0];
+      var plex = (KINDS.indexOf(i.Type) >= 0 || i.Type === "BoxSet") && !!(own || up), logo = (i.ImageTags || {}).Logo || i.ParentLogoImageTag, tag = (i.ImageTags || {}).Primary;
+      page.classList.toggle("moonPlex", plex);
+      page.moonPaint = function () { window.moonLook.paint(own || up ? api.getUrl("Items/" + (own ? i.Id : i.ParentBackdropItemId) + "/Images/Backdrop/0", { maxWidth: 240, quality: 92, tag: own || up }) : tag ? api.getUrl("Items/" + i.Id + "/Images/Primary", { maxWidth: 240, quality: 92, tag: tag }) : ""); }; page.moonPaint();
+      if (plex && logo && (i.Type === "Movie" || i.Type === "Series")) {
+        var m2 = el("div", "moonTitle"), g = new Image(), place = page.querySelector(".detailPageWrapperContainer"); g.alt = ""; g.onload = function () { if (here() && place) { m2.appendChild(g); place.insertBefore(m2, place.firstChild); page.classList.add("moonLogoOn"); } };
+        g.src = api.getUrl("Items/" + ((i.ImageTags || {}).Logo ? i.Id : i.ParentLogoItemId) + "/Images/Logo", { maxWidth: 640, quality: 92, tag: logo });
+      }
+      page.querySelectorAll(".btnPlay, .btnReplay").forEach(function (b) { var c = b.querySelector(".detailButton-content"); if (c) c.dataset.name = b.title; });
       if (own || up) {
         var b = el("div", "moonBack"), x = new Image(), w = Math.max(innerWidth, innerHeight * 1.4) * Math.min(devicePixelRatio || 1, 2) > 1300 ? 1920 : 1280;
         x.onload = function () { if (here()) { b.style.backgroundImage = 'url("' + x.src + '")'; page.insertBefore(b, page.firstChild); b.offsetWidth; b.classList.add("on"); } };
