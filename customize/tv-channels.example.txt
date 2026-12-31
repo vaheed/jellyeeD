@@ -1,7 +1,7 @@
 # Copy to tv-channels.txt (install.sh does it). tv-channels.txt is yours and git ignores it.
 # Live TV channels. After a change: docker compose restart customize
 # [persian]  shown first, in this order. Every other working Persian channel follows by itself.
-# [world]    Name | channel id from iptv-org.github.io, or id@feed, or a direct .m3u8 address
+# [world]    Name | channel id from iptv-org.github.io, or id@feed, or a direct .m3u8 address | language of a direct address, such as en
 # [hide]     channel ids that must not be shown
 [persian]
 BBCPersian.uk
@@ -13,9 +13,9 @@ PMCRoyale.ae
 BBC News | BBCNews.uk
 Al Jazeera English | AlJazeera.qa@English
 France 24 English | France24.fr@English
-DW English | https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8
+DW English | https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8 | en
 Euronews English | EuronewsEnglish.fr
-TRT World | https://tv-trtworld.medya.trt.com.tr/master.m3u8
+TRT World | https://tv-trtworld.medya.trt.com.tr/master.m3u8 | en
 CNA | CNA.sg
 NHK World Japan | NHKWorldJapan.jp
 Arirang | ArirangTV.kr
@@ -61,4 +61,177 @@ MBC 1 | MBC1.ae
 Rudaw | RudawTV.iq
 Kurdistan 24 | Kurdistan24.iq
 Rai News 24 | RaiNews24.it
+# English
+CBS News 24/7 | CBSNews247.us
+GB News | GBNews.uk
+TalkTV | TalkTV.uk
+India Today | IndiaToday.in
+ABC News | ABCNews.au
+Fox Weather | FoxWeather.us
+Al Arabiya English | AlArabiyaEnglish.sa
+History Hit | HistoryHit.uk
+Real Wild | RealWild.uk
+Wonder | Wonder.uk
+GREAT! movies | GREATmovies.uk
+Mr Bean Live Action | MrBeanLiveAction.uk
+Mr Bean Animated | MrBeanAnimated.uk
+Teletubbies | Teletubbies.uk
+Moonbug Kids | MoonbugKids.uk
+Now 70s | Now70s.uk
+Now 80s | Now80s.uk
+NOW Rock | NOWRock.uk
+The Pet Collective | ThePetCollective.us
+# Turkish
+ATV | ATV.tr
+Kanal D | KanalD.tr
+Show Turk | ShowTurk.tr
+Star TV | StarTV.tr
+NOW | NOW.tr
+TV8 | TV8.tr
+Kanal 7 | Kanal7.tr
+Beyaz TV | BeyazTV.tr
+TV 4 | TV4.tr
+A2TV | A2TV.tr
+Haberturk TV | HaberturkTV.tr
+NTV | NTV.tr
+Haber Global | HaberGlobal.tr
+Halk TV | HalkTV.tr
+Tele 1 | Tele1.tr
+Bloomberg HT | BloombergHT.tr
+A Spor | ASpor.tr
+HTSpor TV | HTSporTV.tr
+Dream Turk | DreamTurk.tr
+Number 1 TV | Number1TV.tr
+PowerTurk TV | PowerTurkTV.tr
+Power TV | PowerTV.tr
+Kral Pop TV | KralPopTV.tr
+Minika Cocuk | MinikaCocuk.tr
+Minika Go | MinikaGo.tr
+Kanal D Drama | KanalDDrama.tr
+# Arabic
+Alarabiya | Alarabiya.ae
+Al Hadath | AlHadath.sa
+Al Araby TV | AlArabyTV.qa
+Al Araby TV 2 | AlArabyTV2.qa
+Asharq News | AsharqNews.sa
+Asharq Documentary | AsharqDocumentary.sa
+Asharq Discovery | AsharqDiscovery.sa
+Al Mayadeen TV | AlMayadeenTV.lb
+Al Ghad TV | AlGhadTV.eg
+Al Jazeera Mubasher | AlJazeeraMubasher.qa
+MBC 4 | MBC4.ae
+MBC 5 | MBC5.ae
+MBC Drama | MBCDrama.ae
+MBC Masr | MBCMasr.eg
+MBC Iraq | MBCIraq.iq
+SBC | SBC.sa
+Al Saudiya | AlSaudiya.sa
+Al Sharqiya | AlSharqiya.iq
+MTV Lebanon | MTVLebanon.lb
+Lana TV | LanaTV.lb
+Aflam | Aflam.sa
+Maraya | Maraya.sa
+KSA Sports 1 | KSASports1.sa
+# Kurdish
+Kurdistan TV | KurdistanTV.iq
+NRT TV | NRTTV.iq
+Kurdsat | Kurdsat.iq
+AVA Media | AVAMedia.iq
+Waar TV | WaarTV.iq
+Payam TV | PayamTV.iq
+Kurd Channel | KurdChannel.iq
+Zarok TV | ZarokTV.tr
+Ronahi TV | RonahiTV.sy
+TRT Kurdi | TRTKurdi.tr
+# German
+Das Erste | DasErste.de
+tagesschau24 | tagesschau24.de
+WDR Fernsehen | WDRFernsehen.de
+NDR Fernsehen | NDRFernsehen.de
+BR Fernsehen | BRFernsehen.de
+ARD-alpha | ARDalpha.de
+KiKA | KiKA.de
+Welt der Wunder TV | WeltderWunderTV.de
+ORF 1 | ORF1.at
+ORF 2 | ORF2.at
+Euronews German | EuronewsGerman.fr
+# French
+BFM TV | BFMTV.fr
+TV5Monde Info | TV5MondeInfo.fr
+Euronews French | EuronewsFrench.fr
+BFM Business | BFMBusiness.fr
+RMC Story | RMCStory.fr
+RMC Decouverte | RMCDecouverte.fr
+# Spanish
+La 1 | La1.es
+La 2 | La2.es
+24 Horas | 24Horas.es
+Clan | Clan.es
+Telemadrid | Telemadrid.es
+Euronews Spanish | EuronewsSpanish.fr
+Todo Novelas | TodoNovelas.es
+# Italian
+Rai 1 | Rai1.it
+Rai 2 | Rai2.it
+Rai 3 | Rai3.it
+Rai Movie | RaiMovie.it
+LA7 | LA7.it
+TGCom24 | TGCom24.it
+Canale 5 | Canale5.it
+Cine34 | Cine34.it
+Sportitalia | Sportitalia.it
+RTL 102.5 TV | RTL1025TV.it
+Radio Italia TV | RadioItaliaTV.it
+Euronews Italian | EuronewsItalian.fr
+# Russian and Ukrainian
+RTR-Planeta | RTRPlaneta.ru
+STS | STS.ru
+TNT | TNT.ru
+Muz-TV | MuzTV.ru
+Carousel | Carousel.ru
+RBK-TV | RBKTV.ru
+Euronews Russian | EuronewsRussian.fr
+24 Kanal | 24Kanal.ua
+Espreso TV | EspresoTV.ua
+# Azerbaijani, Armenian and Georgian
+Az TV | AzTV.az
+ARB 24 | ARB24.az
+Space TV | SpaceTV.az
+Xezer TV | XezerTV.az
+Baku.TV | BakuTV.az
+Armenia 1 | Armenia1.am
+First Channel News | FirstChannelNews.am
+1TV | 1TV.ge
+# Hindi and Urdu
+Aaj Tak | AajTak.in
+India TV | IndiaTV.in
+ABP News | ABPNews.in
+DD National | DDNational.in
+DD News | DDNews.in
+9XM | 9XM.in
+9X Jalwa | 9XJalwa.in
+B4U Music | B4UMusic.in
+Goldmines | Goldmines.in
+Epic TV | EpicTV.in
+Geo News | GeoNews.pk
+ARY News | ARYNews.pk
+ARY Digital | ARYDigital.pk
+Hum TV | HumTV.pk
+Dunya News | DunyaNews.pk
+PTV Sports | PTVSports.pk
+# Afghan
+TOLOnews | TOLOnews.af
+Tolo TV | ToloTV.af
+Lemar TV | LemarTV.af
+RTA | RTA.af
+AMC | AMC.af
+Afghanistan International | AfghanistanInternational.uk
+# Korean and Portuguese
+EBS 1TV | EBS1TV.kr
+EBS Kids | EBSKids.kr
+KBS World | KBSWorld.kr
+YTN | YTN.kr
+Euronews Portuguese | EuronewsPortuguese.fr
+SIC Noticias | SICNoticias.pt
+CNN Portugal | CNNPortugal.pt
 [hide]
