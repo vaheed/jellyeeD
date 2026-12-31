@@ -30,7 +30,9 @@ html .backgroundContainer:not(.withBackdrop) { background: none; }
 /* Inter, a clear font close to the one of Plex. Farsi keeps Vazirmatn, see live.js. */
 @font-face { font-family: Inter; src: url(/custom/inter.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: Inter; src: url(/custom/inter-ext.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0, U+2C60-2C7F, U+A720-A7FF; }
-html:not(:lang(fa)), html:not(:lang(fa)) :is(body, h1, h2, h3, h4, button, input, select, textarea, .MuiTypography-root, .MuiButton-root, .MuiListItemText-primary, .MuiMenuItem-root, .emby-button, .emby-tab-button) { font-family: Inter, "Noto Sans", "Noto Sans HK", "Noto Sans JP", "Noto Sans KR", "Noto Sans SC", "Noto Sans TC", system-ui, sans-serif; }
+/* Farsi words on English pages are in Vazirmatn too */
+@font-face { font-family: "Moon Farsi"; src: url(/custom/vazirmatn.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFC; }
+html:not(:lang(fa)), html:not(:lang(fa)) :is(body, h1, h2, h3, h4, button, input, select, textarea, .MuiTypography-root, .MuiButton-root, .MuiListItemText-primary, .MuiMenuItem-root, .emby-button, .emby-tab-button) { font-family: "Moon Farsi", Inter, "Noto Sans", "Noto Sans HK", "Noto Sans JP", "Noto Sans KR", "Noto Sans SC", "Noto Sans TC", system-ui, sans-serif; }
 /* Colors that Jellyfin writes without a variable */
 html .collapseContent, html .formDialogFooter:not(.formDialogFooter-clear), html .formDialogHeader:not(.formDialogHeader-clear), html .paperList, html .visualCardBox, html .cardBox:not(.visualCardBox) .cardPadder { background-color: var(--moon-paper); }
 html .cardPadder .cardImageIcon { color: #6b6964; }
@@ -140,3 +142,4 @@ html .MuiAppBar-root .MuiAvatar-colorDefault { background: linear-gradient(145de
 html.moonInitial .MuiAppBar-root .MuiAvatar-colorDefault > svg { display: none; }
 html.moonInitial .MuiAppBar-root .MuiAvatar-colorDefault::before { content: var(--moon-initial); font-size: 1.05rem; font-weight: 700; line-height: 1; }
 html .MuiAppBar-root button:is(:hover, :focus-visible) > .MuiAvatar-root { box-shadow: 0 0 0 2px #fff; }
+html[dir="rtl"] .MuiDrawer-paper .MuiListItemText-root { text-align: right; }

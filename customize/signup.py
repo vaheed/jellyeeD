@@ -104,7 +104,7 @@ REQ = threading.local()  # .fa: this visitor chose Farsi
 def tr(s): return FA.get(s, s) if getattr(REQ, "fa", False) else s
 
 CSS = """@font-face{font-family:Vazirmatn;src:url(/custom/vazirmatn.woff2) format("woff2");font-weight:100 900;font-display:swap}
-html{font-size:93%;background:#1a1a19}*{box-sizing:border-box}body{margin:0;background:#1a1a19;color:#d1d1d1;font:1rem/1.5 "Noto Sans",system-ui,sans-serif}:lang(fa),:lang(fa) input,:lang(fa) button{font-family:Vazirmatn,"Noto Sans",sans-serif}
+html{font-size:93%;background:#1a1a19}*{box-sizing:border-box}body{margin:0;background:#1a1a19;color:#d1d1d1;font:1rem/1.5 "Noto Sans",Vazirmatn,system-ui,sans-serif}:lang(fa),:lang(fa) input,:lang(fa) button{font-family:Vazirmatn,"Noto Sans",sans-serif}
 main{max-width:25rem;margin:0 auto;padding:2rem 1.5rem}h1{margin:0 0 1rem;font-size:1.5rem;font-weight:600;color:#fff}h2{margin:1.5rem 0 .5rem;font-size:1.1rem;font-weight:600;color:#fff}p{margin:0 0 1rem}
 label{display:block;margin:0 0 .25rem}input{display:block;width:100%;margin:0 0 .9rem;padding:.6em .75em;font:inherit;color:#fff;background:#262625;border:1px solid #7b7a76;border-radius:.25em}input[type=email],input[type=tel]{direction:ltr}input:focus{outline:0;border-color:#e5a00d;box-shadow:0 0 0 1px #e5a00d}
 button,.b{display:block;width:100%;margin:.65rem 0 0;padding:.7em 1em;font:inherit;font-weight:600;text-align:center;text-decoration:none;color:#1a1300;background:#e5a00d;border:1px solid #e5a00d;border-radius:.25em;cursor:pointer}button:hover,.b:hover{background:#f6c14b}.b.g{color:#fff;background:none;border-color:#7b7a76}.b.g:hover{background:#363634}
