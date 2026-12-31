@@ -1,4 +1,4 @@
-/* The home page for every user, in the style of the TV apps of Plex: the title you point at is shown large at the top, in its own colors. The suggestions are others every day. Loaded by nginx, not part of Jellyfin.
+/* The home page for every user, in the style of the TV apps of Plex: large pictures of new titles at the top, in its own colors. The suggestions are others every day. Loaded by nginx, not part of Jellyfin.
    All data comes from this Jellyfin with the account of the visitor, so everybody sees only the libraries they may see.
    The cards use Jellyfin's own card attributes: play, the menu of a long press and the player work as everywhere else.
    If nothing can be loaded, Jellyfin's own home page is shown instead. */
@@ -131,7 +131,7 @@
     return b ? picture(b[0], "Backdrop/0", b[1], 100) : tag ? picture(i.Id, "Primary", tag, 100) : "";
   }
   function hero(home, found) {
-    var box = list("moonHero"), dots = el("div", "moonDots"), slides = found.map(slide), at = -1, timer, still = matchMedia("(prefers-reduced-motion: reduce)").matches, stop = still, hold = false, others = [];
+    var box = list("moonHero"), dots = el("div", "moonDots"), slides = found.map(slide), at = -1, timer, still = matchMedia("(prefers-reduced-motion: reduce)").matches, stop = still, hold = false;
     box.setAttribute("role", "region"); box.setAttribute("aria-label", t("Featured"));
     slides.forEach(function (s, n) { box.appendChild(s); var d = el("button"); d.type = "button"; d.setAttribute("aria-label", t("Show {0}", found[n].Name)); d.appendChild(el("i")); d.onclick = function () { show(n); }; dots.appendChild(d); });
     function on(s) {
@@ -148,21 +148,18 @@
       if (stop || hold || document.hidden || !box.offsetWidth || scrollY > box.offsetHeight / 2) { timer = setTimeout(tick, 2000); return; }
       art(slides[(at + 1) % slides.length]); show(at + 1);
     }
-    var draw = function () {};
     if (slides.length > 1) {
-      var p = el("button"); p.type = "button"; draw = function () { p.textContent = ""; p.appendChild(icon(stop ? "play_arrow" : "pause")); p.setAttribute("aria-label", t(stop ? "Continue" : "Pause")); };
+      var p = el("button"); p.type = "button"; var draw = function () { p.textContent = ""; p.appendChild(icon(stop ? "play_arrow" : "pause")); p.setAttribute("aria-label", t(stop ? "Continue" : "Pause")); };
       p.onclick = function () { stop = !stop; draw(); }; draw(); dots.appendChild(p); box.appendChild(dots);
       box.addEventListener("focusin", function (e) { hold = e.target.matches(":focus-visible"); }); box.addEventListener("focusout", function () { hold = false; });
       var x = null; box.addEventListener("touchstart", function (e) { x = e.touches[0].clientX; }, { passive: true });
       box.addEventListener("touchend", function (e) { var d = e.changedTouches[0].clientX - x; if (x !== null && Math.abs(d) > 60) show(at + (d < 0 ? 1 : -1) * (getComputedStyle(box).direction === "rtl" ? -1 : 1)); x = null; });
     }
-    /* The title somebody points at. The slides stop, as they would take it away again. */
-    box.preview = function (i) {
-      if (!box.isConnected || box.now === i.Id) return; stop = true; draw();
-      var k = found.findIndex(function (f) { return f.Id === i.Id; }); if (k >= 0) return show(k);
-      var s = slide(i); box.insertBefore(s, dots.parentNode === box ? dots : null); others.push(s); if (others.length > 4) others.shift().remove(); s.offsetWidth; on(s);
-      [].forEach.call(dots.children, function (d) { if (d.hasAttribute("aria-current")) d.setAttribute("aria-current", false); }); rated(s, [i]);
-    };
+    /* On a TV the down key goes from the large picture to the first row */
+    box.addEventListener("keydown", function (e) {
+      if (e.key !== "ArrowDown" || !root.classList.contains("layout-tv") || !e.target.closest(".moonSlide")) return; var c = home.querySelector(".moonRow:not([hidden]) .moonCard"); if (!c) return;
+      e.preventDefault(); e.stopPropagation(); c.focus({ preventScroll: true }); c.scrollIntoView({ block: "center", behavior: "smooth" });
+    }, true);
     home.insertBefore(box, home.firstChild); home.hero = box; if (slides.length) show(0); rated(box, found);
     found.forEach(function (i, n) { full(i.Id).then(function (f) { slides[n].querySelector(".moonCast").textContent = (f.People || []).filter(function (x) { return x.Type === "Actor"; }).slice(0, 4).map(function (x) { return x.Name; }).join(farsi() ? "، " : ", "); }).catch(function () {}); });
   }
@@ -194,7 +191,7 @@
 
   /* On wide screens the large title stays at the top and only the rows move, as in the TV apps of Plex */
   function fit(home) {
-    home.pinned = !!home.hero && (big.matches || root.classList.contains("layout-tv")); home.classList.toggle("pinned", home.pinned); root.classList.toggle("moonPinned", home.pinned && !home.browsing && !!current());
+    home.classList.toggle("wideTop", !!home.hero && (big.matches || root.classList.contains("layout-tv")));
     if (home.offsetWidth) { home.style.marginTop = "0"; home.style.marginTop = -Math.max(0, home.getBoundingClientRect().top + scrollY) + "px"; }
   }
   big.addEventListener("change", function () { document.querySelectorAll(".moonHome").forEach(function (h) { fit(h); }); });
@@ -209,7 +206,7 @@
     });
   }
   function live(home, s) {
-    var stage = list("moonStage"), tabs = el("div", "moonTabs"), find = el("input", "moonFind"), body = el("div"), data, kind = "all", shown, wait;
+    var stage = list("moonStage"), tabs = el("div", "moonTabs"), find = el("input", "moonFind"), body = el("div"), data, kind = "all", shown;
     find.type = "search"; find.placeholder = t("Search channels"); find.setAttribute("aria-label", t("Search channels")); find.addEventListener("keydown", function (e) { if (e.key !== "Escape" && e.key !== "Tab") e.stopPropagation(); });
     tabs.setAttribute("role", "group"); tabs.setAttribute("aria-label", t("All channels")); var bar = el("div", "moonLiveBar"); bar.appendChild(tabs); bar.appendChild(find); s.classList.add("moonLiveTv"); s.appendChild(stage); s.appendChild(bar); s.appendChild(body);
     function heart(i, b) {
@@ -224,22 +221,21 @@
       b.appendChild(play); b.appendChild(loveButton(i, "moonButton")); b.appendChild(other); a.appendChild(p); a.appendChild(h); a.appendChild(b); stage.appendChild(a);
       if (tag) { pic.appendChild(img(picture(i.Id, "Primary", tag, 400), true)); } else pic.appendChild(el("b", "", i.Name)); stage.appendChild(pic); window.moonLook.paint(tag ? picture(i.Id, "Primary", tag, 100) : "");
     }
-    function tileOf(i) { var w = el("div", "moonChannel"), c = card(i, "", 0); w.appendChild(c); w.appendChild(loveButton(i, "")); c.moonItem = i; return w; }
+    function tileOf(i) { var w = el("div", "moonChannel"), c = card(i, "", 0); w.appendChild(c); w.appendChild(loveButton(i, "")); return w; }
     function part(name, l, strip) { if (!l.length) return; var x = el("section", "moonPart"), g = list(strip ? "moonStrip" : "moonLiveGrid"); if (name) x.appendChild(el("h2", "", name)); l.forEach(function (i) { g.appendChild(tileOf(i)); }); x.appendChild(g); body.appendChild(x); }
     var tests = { all: function () { return true; }, love: function (i) { return i.UserData && i.UserData.IsFavorite; }, fa: function (i) { return i.about.group === "fa"; } };
     function fits(i) { return tests[kind] ? tests[kind](i) : i.about.kinds.indexOf(kind) >= 0; }
     function draw() {
       var q = find.value.trim().toLowerCase(), l = data.all.filter(function (i) { return q ? (i.Name + " " + (i.Number || "")).toLowerCase().indexOf(q) >= 0 : fits(i); }); body.textContent = "";
-      if (!q && kind === "all") { part(t("Recently watched"), data.recent.slice(0, 12), true); part(t("Popular"), data.popular.slice(0, 20), true); }
+      if (!q && kind === "all") { part(t("Popular"), data.popular.slice(0, 20), true); part(t("Recently watched"), data.recent.slice(0, 12), true); }
       part(!q && kind === "all" ? t("All channels") : t("{0} channels", count(l.length)), l); if (!l.length) body.appendChild(el("p", "moonNote", t("Nothing here.")));
     }
-    function point(e) { var c = e.target.closest(".moonCard"); if (!c || !c.moonItem || !matchMedia("(hover: hover)").matches && e.type === "mouseover") return; clearTimeout(wait); wait = setTimeout(function () { show(c.moonItem); }, 180); }
-    body.addEventListener("mouseover", point); body.addEventListener("focusin", point); body.addEventListener("mouseleave", function () { clearTimeout(wait); }); find.oninput = function () { draw(); };
+    find.oninput = function () { draw(); };
     channels().then(function (d) {
       if (!s.isConnected) return; data = d; var n = {}; d.all.forEach(function (i) { i.about.kinds.forEach(function (k) { n[k] = (n[k] || 0) + 1; }); });
       var l = [["all", t("All")], ["love", t("Favorites")]]; if (d.all.some(tests.fa)) l.push(["fa", t("Persian")]); Object.keys(n).filter(function (k) { return n[k] > 1; }).sort(function (a, b) { return n[b] - n[a]; }).slice(0, 10).forEach(function (k) { l.push([k, t(k)]); });
       l.forEach(function (x) { var b = el("button", "", x[1]); b.type = "button"; b.setAttribute("aria-pressed", x[0] === kind); b.onclick = function () { kind = x[0]; find.value = ""; [].forEach.call(tabs.children, function (y) { y.setAttribute("aria-pressed", y === b); }); draw(); }; tabs.appendChild(b); });
-      if (!d.all.length) { bar.remove(); body.appendChild(el("p", "moonNote", t("Nothing here."))); return; } show(d.recent[0] || daily(d.popular.length ? d.popular.slice(0, 20) : d.all, 1, 60)[0]); draw();
+      if (!d.all.length) { bar.remove(); body.appendChild(el("p", "moonNote", t("Nothing here."))); return; } show(d.popular[0] || d.all[0]); draw();
       if (root.classList.contains("layout-tv")) setTimeout(function () { var w = stage.querySelector(".play"); if (w && location.hash.indexOf("moon=live") > 0) w.focus({ preventScroll: true }); }, 700);   /* the remote starts at Watch, not at the search */
     }).catch(function (e) { console.warn("live tv:", e); location.replace("#/livetv?tab=2"); });
   }
@@ -256,8 +252,7 @@
         var seen = {}; return items(r[0]).concat(items(r[1])).filter(function (i) { var k = i.SeriesId || i.Id; return !seen[k] && (seen[k] = true); });
       });
     }
-    var rows = el("div", "moonRows"); home.appendChild(rows); home.rows = rows; home.day = day(); fit(home);
-    var next = row(rows, "wide", t("Up Next"), upNext); home.next = next;
+    var rows = el("div", "moonRows"); home.appendChild(rows); home.day = day(); fit(home);
     function top(kind) { return find({ includeItemTypes: kind, sortBy: "CommunityRating", sortOrder: "Descending", imageTypes: "Backdrop", limit: kind === "Movie" ? 120 : 60 }).then(items); }
     function newest(kind) { return find({ includeItemTypes: kind, sortBy: "DateCreated", sortOrder: "Descending", imageTypes: "Backdrop", limit: 60, fields: "DateCreated" }).then(items); }
     /* The large pictures: only titles that were added in the last month, other ones every day. In a quiet month it looks back two or three months, and last of all at the newest titles there are. */
@@ -269,7 +264,7 @@
       for (var n = 0; n < 8; n++) l.push(m[n], s[n]); return l.filter(Boolean).slice(0, 8);
     }
     function ids(l) { return l.map(function (i) { return i.Id; }); }
-    Promise.all([kept(user, "UserViews", { userId: user }), newest("Movie"), newest("Series"), next.fill()]).then(function (r) {
+    Promise.all([kept(user, "UserViews", { userId: user }), newest("Movie"), newest("Series")]).then(function (r) {
       var want = added(r[1], r[2]).map(function (i) { return i.Id; });
       return (want.length ? get("Items", { userId: user, ids: want.join(","), fields: "Overview,Genres,ProviderIds", enableImageTypes: "Primary,Backdrop,Logo", imageTypeLimit: 1, enableTotalRecordCount: false }) : Promise.resolve([])).then(function (x) { return [r[0], want.map(function (id) { return items(x).filter(function (i) { return i.Id === id; })[0]; }).filter(Boolean)]; });
     }).then(function (r) {
@@ -287,7 +282,9 @@
           var fresh = l.filter(function (i) { return Date.now() - Date.parse(i.DateCreated) < 2592e5; }).slice(0, 12), old = l.filter(function (i) { return fresh.indexOf(i) < 0; });
           return fresh.concat(daily(old.slice(0, 20), 8, 10 + n), daily(old.slice(20), 12, 20 + n)).slice(0, 24);
         }); }, { href: url(v) })); });
-      if (live) later(row(rows, "channels", t("Live TV"), function () { return channels().then(function (c) { var first = c.recent.slice(0, 6).concat(c.all.filter(function (i) { return i.UserData && i.UserData.IsFavorite; }), daily(c.popular.slice(0, 20), 8, 30)); return first.concat(daily(c.all, 24, 31)).filter(function (i, n, l) { return l.indexOf(i) === n; }).slice(0, 24); }); }, { href: LIVE }));
+      later(home.next = row(rows, "wide", t("Up Next"), upNext));
+      /* The channels that people watch most. The list of all channels has the same order. */
+      if (live) later(row(rows, "channels", t("Live TV"), function () { return channels().then(function (c) { return c.popular.concat(c.all).filter(function (i, n, l) { return l.indexOf(i) === n; }).slice(0, 24); }); }, { href: LIVE }));
       function best(kind, salt) { return function () { return top(kind).then(function (l) { return daily(l, 10, salt).sort(function (a, b) { return (b.CommunityRating || 0) - (a.CommunityRating || 0); }); }); }; }
       var because;
       var more = [
@@ -301,7 +298,7 @@
           });
         }); },
         function () { return row(rows, "top", t("Top 10 shows for today"), best("Series", 43), { rank: true }); },
-        function () { return row(rows, "", t("Loved by our users"), function () { return names.ask("browse?liked=1").then(function (r) { return byId(daily(r.ids, 20, 44)); }); }); },
+        function () { return row(rows, "", t("Loved by our users"), function () { return names.ask("browse?liked=1").then(function (r) { return r.ids.length < 10 ? [] : byId(daily(r.ids, 20, 44)); }); }); },
         function () { return row(rows, "", t("My favorites"), function () { return get("Items", Object.assign({}, base, { includeItemTypes: "Movie,Series", filters: "IsFavorite", sortBy: "SortName", limit: 200 })).then(items).then(function (l) { return daily(l, 30, 45); }); }); },
         function () { return row(rows, "wide", t("Something different today"), function () { return find({ includeItemTypes: "Movie", filters: "IsUnplayed", sortBy: "SortName", imageTypes: "Backdrop", limit: 1000 }).then(items).then(function (l) { return daily(l, 20, 46); }); }); }
       ];
@@ -310,7 +307,7 @@
         var a = el("a", "moonCard"), p = el("span", "moonPicture"), tag = (v.ImageTags || {}).Primary; a.href = url(v);
         if (tag) p.appendChild(img(picture(v.Id, "Primary", tag, 270))); else p.appendChild(el("span", "noArt", v.Name)); a.appendChild(p); a.appendChild(el("span", "moonName", v.Name)); return a; } }));
       later(row(rows, "tiles", t("Genres"), function () { return own("browse").then(function (b) { return daily(b.genres, 100, 48); }); }, { card: function (g) { return tile("genre", g); } }));
-      later(row(rows, "tiles", t("Countries"), function () { return own("browse").then(function (b) { return daily(b.countries, 100, 49); }); }, { card: function (g) { return tile("country", g); } }));
+      later(row(rows, "tiles", t("Countries"), function () { return own("browse").then(function (b) { return b.countries.slice().sort(function (x, y) { return y.count - x.count; }); }); }, { card: function (g) { return tile("country", g); } }));
       later(row(rows, "", "", function () {   /* Not a row itself: chooses the genres and countries of today for the rows below */
         return own("browse").then(function (b) {
           var big = function (l, n, salt) { return daily(l.filter(function (g) { return g.count >= 8; }), n, salt); };
@@ -319,22 +316,12 @@
         });
       }));
       soon.forEach(watch);
-    }).catch(function (e) { console.warn("home page: Jellyfin's own page is used", e); home.remove(); root.classList.remove("moonOn", "moonTop", "moonPinned"); window.moonLook.paint(""); });
-
-    /* The title under the mouse, or chosen with the keys, is shown at the top. A short wait, so that crossing the page changes nothing. */
-    var wait, asked;
-    function point(e) {
-      var c = e.target.closest && e.target.closest(".moonCard[data-id]"); if (!c || !home.pinned || !home.hero) return; if (asked === c.dataset.id && e.type === "mouseover") return;
-      asked = c.dataset.id; clearTimeout(wait); full(asked).catch(function () {}); wait = setTimeout(function () { var id = asked; full(id).then(function (i) { if (asked === id && home.hero) home.hero.preview(i); }).catch(function () {}); }, 220);
-    }
-    rows.addEventListener("mouseover", point); rows.addEventListener("focusin", point); rows.addEventListener("mouseleave", function () { clearTimeout(wait); asked = ""; });
-    rows.addEventListener("scroll", function () { pump(); }, { passive: true });
-    home.addEventListener("wheel", function (e) { if (home.pinned && !home.browsing && !rows.contains(e.target)) rows.scrollTop += e.deltaMode ? e.deltaY * 32 : e.deltaY; }, { passive: true });
+    }).catch(function (e) { console.warn("home page: Jellyfin's own page is used", e); home.remove(); root.classList.remove("moonOn", "moonTop"); window.moonLook.paint(""); });
 
     /* A hidden row has no place on the page, so rows are loaded in order, a few at a time, while the end of the page is near. */
     var queue = [], busy = 0;
     function watch(r) { queue.push(r); pump(); }
-    function near() { return home.offsetWidth && !home.browsing && (home.pinned ? rows.scrollHeight - rows.scrollTop < innerHeight * 2 : home.getBoundingClientRect().bottom < innerHeight * 2.5); }
+    function near() { return home.offsetWidth && !home.browsing && home.getBoundingClientRect().bottom < innerHeight * 2.5; }
     function pump() { while (queue.length && busy < 3 && near()) { busy++; queue.shift().fill().then(function () { busy--; pump(); }); } }
     home.pump = pump;
   }
@@ -344,9 +331,9 @@
   function browse(home) {
     var want = asked(), key = want ? want.join(".") : "", old = home.querySelector(".moonBrowse");
     if ((home.browsing || "") === key) return;
-    if (!home.browsing) { home.place = scrollY; home.rowsPlace = home.rows.scrollTop; }
+    if (!home.browsing) { home.place = scrollY; }
     home.browsing = key; if (old) old.remove(); home.classList.toggle("browsing", !!want);
-    fit(home); if (!want) { if (home.paint) home.paint(); requestAnimationFrame(function () { scrollTo(0, home.place || 0); home.rows.scrollTop = home.rowsPlace || 0; home.pump(); }); return; }
+    fit(home); if (!want) { if (home.paint) home.paint(); requestAnimationFrame(function () { scrollTo(0, home.place || 0); home.pump(); }); return; }
     function under(s) { scrollTo(0, 0); var head = [].filter.call(document.querySelectorAll(".MuiAppBar-root, .skinHeader"), function (x) { return x.offsetHeight; }).reduce(function (n, x) { return Math.max(n, x.getBoundingClientRect().bottom); }, 0); s.style.paddingTop = Math.max(0, head - s.getBoundingClientRect().top) + 20 + "px"; }
     if (want[0] === "live") { var tv = el("section", "moonBrowse"); tv.more = function () {}; home.appendChild(tv); under(tv); live(home, tv); return; }
     window.moonLook.paint(""); var s = el("section", "moonBrowse"), h = el("h1"), many = el("p", "moonMore"), bar = el("div", "moonBar"), grid = list("moonGrid"), note = el("p", "moonNote"), back = el("a", "moonBackLink", t("Back to home")), kind = "", sort = "", start = 0, total = 1, busy = false, turn = 0;
@@ -371,7 +358,7 @@
     if (home && home.day !== day() && !home.browsing) { home.remove(); home = null; }   /* a new day: other suggestions */
     if (tab && !home && root.classList.contains("moonOn") && api() && api().getCurrentUserId()) build(tab);
     else if (home && api() && home.user !== api().getCurrentUserId()) { home.remove(); return update(); }
-    home = tab && tab.querySelector(".moonHome"); if (home) { browse(home); if (home.paint && !home.browsing) home.paint(); } root.classList.toggle("moonPinned", !!(home && home.pinned && !home.browsing));
+    home = tab && tab.querySelector(".moonHome"); if (home) { browse(home); if (home.paint && !home.browsing) home.paint(); }
     root.classList.toggle("moonTop", !!(home && home.querySelector(".moonHero") && !home.browsing));
   }
   addEventListener("scroll", function () { scrolled(); var tab = current(), home = tab && tab.querySelector(".moonHome"); if (home) { home.pump(); var s = home.querySelector(".moonBrowse"); if (s) s.more(); } }, { passive: true });
