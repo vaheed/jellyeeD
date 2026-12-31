@@ -47,6 +47,7 @@
   }
   function fill(id, phone) {
     var key = id + phone + farsi(); if (user === key) return; user = key; rail.setAttribute("aria-label", t("Menu"));
+    window.ApiClient.getUser(id).then(function (u) { root.style.setProperty("--moon-initial", JSON.stringify((Array.from(String(u.Name).trim())[0] || "").toUpperCase())); root.classList.add("moonInitial"); }).catch(function () {});
     window.ApiClient.getUserViews({}, id).then(function (r) {
       if (user !== key) return; var views = r.Items || []; rail.textContent = "";
       if (!phone) add("#/search", "search", t("Search"));

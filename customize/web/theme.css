@@ -87,7 +87,7 @@ html[dir="rtl"] .MuiButton-startIcon { margin-left: 8px; margin-right: -4px; }
 .moonField i.on { opacity: 1; }
 .moonNoField .moonField { display: none; }
 html .MuiAppBar-root { background: none !important; box-shadow: none !important; }
-html .moonScrolled:not(.moonPinned) .MuiAppBar-root { background: rgba(20, 20, 19, .9) !important; }
+html .moonScrolled .MuiAppBar-root { background: rgba(20, 20, 19, .9) !important; }
 
 /* The menu of icons at the side of wide screens, and at the bottom of phones */
 .moonRail { display: none; }
@@ -126,10 +126,17 @@ html .programCell:is(:focus, :hover) .guideProgramSecondaryInfo { color: #3a3937
 /* People are round */
 html .personCard .cardScalable, html .personCard .cardImageContainer, html .personCard .cardOverlayContainer { border-radius: 50%; }
 html .personCard .cardBox, html .personCard .cardScalable { background: none; box-shadow: none; }
-html .personCard .cardPadder { padding-bottom: 100%; border-radius: 50%; background: rgba(255, 255, 255, .1); }
+html .personCard .cardBox:not(.visualCardBox) .cardPadder { padding-bottom: 100%; border-radius: 50%; background: rgba(255, 255, 255, .1); box-shadow: none; }
 html .personCard .cardImageContainer { background-position: center 18%; background-size: cover; }
 html .personCard .cardOverlayButton-br { inset-inline: 0; justify-content: center; }
 
 /* The logo of Jellyfin is not shown. The browser tab and the home screen of a phone get icon.png, see nginx/jellyfin.conf.template. */
 html img[src*="icon-transparent"], html .adminDrawerLogo, html .MuiButton-startIcon:has(> img[src*="icon-transparent"]) { display: none !important; }
 html .pageTitleWithDefaultLogo, html .splashLogo { background-image: none !important; }
+
+/* The user menu: the first letter of the name in a gold ring. Users with an own picture see their picture. */
+html .MuiAppBar-root .MuiAvatar-root { width: 2.1rem; height: 2.1rem; box-sizing: border-box; box-shadow: 0 0 0 2px var(--moon-accent); transition: box-shadow .15s; }
+html .MuiAppBar-root .MuiAvatar-colorDefault { background: linear-gradient(145deg, #3d3c39, #1d1d1b); color: #fff; }
+html.moonInitial .MuiAppBar-root .MuiAvatar-colorDefault > svg { display: none; }
+html.moonInitial .MuiAppBar-root .MuiAvatar-colorDefault::before { content: var(--moon-initial); font-size: 1.05rem; font-weight: 700; line-height: 1; }
+html .MuiAppBar-root button:is(:hover, :focus-visible) > .MuiAvatar-root { box-shadow: 0 0 0 2px #fff; }

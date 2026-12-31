@@ -78,12 +78,29 @@
     function load() { return call("GET", "comments?item=" + item).then(draw); }
     s.draw = draw; return s;
   }
+  /* Jellyfin gets the photo of a person only when somebody opens that person. So ask for the people on the screen that have no photo, two at a time. */
+  var people = {}, line = [], asking = 0, seen = window.IntersectionObserver && new IntersectionObserver(function (l) {
+    l.forEach(function (x) { if (!x.isIntersecting) return; seen.unobserve(x.target); line.push(x.target); }); next();
+  }, { rootMargin: "200px" });
+  function next() {
+    while (asking < 2 && line.length) (function (card) {
+      if (!card.isConnected) return; var api = window.ApiClient, id = card.dataset.id; asking++;
+      (people[id] = people[id] || api.getItem(api.getCurrentUserId(), id)).then(function (p) {
+        var tag = (p.ImageTags || {}).Primary, at = card.querySelector(".cardImageContainer"), sign = card.querySelector(".cardImageIcon"); if (!tag || !at || !sign) return;
+        var src = api.getUrl("Items/" + id + "/Images/Primary", { maxHeight: 400, quality: 90, tag: tag }), x = new Image();
+        x.onload = function () { at.style.backgroundImage = 'url("' + src + '")'; sign.remove(); }; x.src = src;
+      }).catch(function () { delete people[id]; }).then(function () { asking--; next(); });
+    })(line.shift());
+  }
+  function photos(page) { if (seen) page.querySelectorAll(".personCard[data-id]:not([data-photo])").forEach(function (c) { c.dataset.photo = "1"; if (c.querySelector(".cardImageIcon")) seen.observe(c); }); }
+
   function clean(page) { page.querySelectorAll(".moonBack,.moonTitle,.moonRatings,.moonTags,.moonComments").forEach(function (x) { x.remove(); }); page.classList.remove("moonRated", "moonTagged", "moonLogoOn"); }
   function update() {
     var page = document.querySelector("#itemDetailPage:not(.hide)"), m = /[?&]id=([0-9a-f]{32})/.exec(location.hash.replace(/([0-9a-f]{8})-([0-9a-f]{4})-([0-9a-f]{4})-([0-9a-f]{4})-([0-9a-f]{12})/i, "$1$2$3$4$5"));
     if (!page || !m || !/^#\/details/.test(location.hash) || !window.ApiClient || page.moonItem === m[1]) { if (page && m && page.moonItem === m[1] && page.moonPaint) page.moonPaint(); return; }
     var item = m[1], api = window.ApiClient; page.moonItem = item; clean(page); page.classList.add("moonPlex");
     function here() { return page.moonItem === item && page.isConnected; }
+    [600, 1500, 3000, 6000].forEach(function (ms) { setTimeout(function () { if (here()) photos(page); }, ms); });
     api.getItem(api.getCurrentUserId(), item).then(function (i) {
       if (!here()) return;
       var own = (i.BackdropImageTags || [])[0], up = (i.ParentBackdropImageTags || [])[0];
