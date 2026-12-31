@@ -7,8 +7,8 @@ A ready-to-run [Jellyfin](https://jellyfin.org) server in one folder. Jellyfin i
 - Signup page with email and mobile number
 - Admin pages: who is watching now, watch time by day, title and user, logins and failed logins, comments, and a page for each user. Disable or delete users, set a new password or close signup
 - Forgot password by email
-- Moonlight, a dark theme in the style of Plex for every page, the player and the signup pages
-- A home page in the style of Apple TV for every user: large pictures of the newest titles, Up Next, new in each library, just released, live TV, top 10, because you watched, favorites, genres and countries
+- A dark theme in the style of Plex for every page, the player and the signup pages: large artwork, a background in the colors of the picture, a slim menu with icons and gold accents
+- A home page with new suggestions every day for every user: large pictures of titles added in the last month, Up Next, new in each library, just released, live TV, top 10, because you watched, favorites, genres and countries
 - All movies and shows of a genre or a country on one page, with flags, filter and order
 - Ratings of IMDb, Rotten Tomatoes and Metacritic on each movie and show, and 1 to 5 stars from your own users
 - Comments on every movie, show, season and episode, with spoilers blurred until somebody chooses to see them
@@ -16,8 +16,9 @@ A ready-to-run [Jellyfin](https://jellyfin.org) server in one folder. Jellyfin i
 - Farsi and English, right-to-left pages and the Vazirmatn font
 - Own login page text, buttons and colors
 - Login page with wallpapers of the latest TV shows, a new one every 30 seconds, and the same look on the signup, forgot password and apps pages
-- Your domain name on the loading screen, in the browser tab and as the name of the installed web app
+- Your domain name on the loading screen, in the browser tab and as the name of the installed web app, with an own icon in place of the Jellyfin logo
 - Apps page with the server address and links to the TV and phone apps
+- A page for live TV with categories, search, favorites, recently watched and popular channels
 - Live TV from the public [iptv-org](https://github.com/iptv-org/iptv) list, tested every hour so only working channels stay, with a relay that makes them start faster
 - HTTPS through nginx, with Jellyfin's own password reset page blocked
 - Upgrade with one command, with a backup and an automatic way back
@@ -119,9 +120,11 @@ nginx adds these files to Jellyfin's page. Jellyfin itself is not changed and no
 
 They work in web browsers and in apps that show the web page of the server. TV apps with their own screens, for example on Android TV, keep their own look.
 
-**Theme.** The look follows the Moonlight color theme of Plex: a dark blue-grey background that is lighter in the corners, a sky blue accent, small corners and a white frame around the selected poster. The colors are at the top of `customize/web/theme.css`. The theme is used for everybody, also for people who chose another theme in their settings.
+**Theme.** The look follows Plex: charcoal and gold, sharp corners, a white frame around the selected poster, and a background that takes its colors from the artwork on the page. The menu with icons is at the side on large screens and at the bottom on phones. The colors are at the top of `customize/web/theme.css`, the background and the menu are in `customize/web/look.js`. The theme is used for everybody, also for people who chose another theme in their settings.
 
-**Home page.** Each user sees only the libraries they may see. The home sections in the user's settings are not used. To change or remove a row, look for its title in `customize/web/home.js`.
+**Icon.** `customize/web/icon.png` is shown in the browser tab and on the home screen of a phone. Put your own square picture there, 512 by 512 pixels, to change it.
+
+**Home page.** Point at a poster and the top of the page shows its picture, story, cast and ratings. The large pictures are only titles that were added in the last month, or in the last two or three months when there are fewer than 8. They change every day, and so do the top 10, the other suggestions and the order of the rows. Titles that came in during the last three days stay first in the "New in" rows. Each user sees only the libraries they may see. The home sections in the user's settings are not used. To change or remove a row, look for its title in `customize/web/home.js`.
 
 **Ratings.** They are the ones that Jellyfin's own OMDb plugin downloaded for your library, so keep that plugin on. Shows usually have only the IMDb rating. A new title gets its ratings about 15 minutes after Jellyfin added it.
 
@@ -146,6 +149,8 @@ The login page shows wallpapers of the 15 TV shows that got new episodes last. P
 It asks for a mailbox, sends a test email, and saves it only if the test works. For Gmail use an App password. Until this is done, the Forgot password page asks people to contact you.
 
 ### Live TV
+
+Live TV opens a page with all channels. It has categories, a search, the favorites of the user, the channels they watched last and the popular ones. Categories and countries come from the iptv-org list.
 
 To hide a channel, put its id under `[hide]` in `customize/tv-channels.txt`. The ids are in `data/signup/tv.json`.
 
@@ -208,8 +213,8 @@ To move to a new server: clone this repository, unpack the file in the folder, r
 
 ## Credits
 
-[Jellyfin](https://jellyfin.org), [iptv-org](https://github.com/iptv-org/iptv) and the [Vazirmatn](https://github.com/rastikerdar/vazirmatn) font (SIL Open Font License, in `customize/web/vazirmatn-OFL.txt`). The flags are from [Twemoji](https://github.com/twitter/twemoji) (CC-BY 4.0), as the font of [country-flag-emoji-polyfill](https://github.com/talkjs/country-flag-emoji-polyfill) (MIT). This project is not part of Jellyfin.
+[Jellyfin](https://jellyfin.org), [iptv-org](https://github.com/iptv-org/iptv) and the [Vazirmatn](https://github.com/rastikerdar/vazirmatn) font (SIL Open Font License, in `customize/web/vazirmatn-OFL.txt`) and the [Inter](https://github.com/rsms/inter) font (SIL Open Font License, in `customize/web/inter-OFL.txt`). The flags are from [Twemoji](https://github.com/twitter/twemoji) (CC-BY 4.0), as the font of [country-flag-emoji-polyfill](https://github.com/talkjs/country-flag-emoji-polyfill) (MIT). This project is not part of Jellyfin or Plex.
 
 ## License
 
-[MIT](LICENSE). The Vazirmatn font keeps its own license, the SIL Open Font License.
+[MIT](LICENSE). The Vazirmatn and Inter fonts keep their own license, the SIL Open Font License.
