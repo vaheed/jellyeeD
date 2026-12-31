@@ -60,7 +60,7 @@
     a.appendChild(p); a.appendChild(el("span", "moonName", title));
     if (ep) more = "S" + i.ParentIndexNumber + " E" + i.IndexNumber + (kind === "wide" && i.Name ? " · " + i.Name : "");
     else if (u.PlaybackPositionTicks && i.RunTimeTicks) more = t("{0} min left", Math.max(1, Math.round((i.RunTimeTicks - u.PlaybackPositionTicks) / 6e8)));
-    else more = i.ProductionYear || "";
+    else more = i.more ? t("New episodes") : i.ProductionYear || "";
     if (more && !channel) { more = el("bdi", "moonMore", more); a.appendChild(more); }
     return a;
   }
@@ -292,7 +292,12 @@
       /* The newest first, and only titles that came out in the last year. */
       media.forEach(function (v, n) { later(row(rows, "", fresh(v.Name), function () {
         return kept(user, "Items/Latest", { userId: user, parentId: v.Id, limit: 60, imageTypeLimit: 1, enableImageTypes: "Primary", fields: "DateCreated" }).then(items).then(function (l) {
-          var last = l.filter(function (i) { return Date.now() - out(i) < 31536e6; }); return last.slice(0, 24);
+          var seen = {}, last = l.filter(function (i) { var k = i.SeriesId || i.Id; return Date.now() - Math.max(out(i), (shows[k] || {}).aired || 0) < 31536e6 && !seen[k] && (seen[k] = true); }).slice(0, 24);
+          /* For a show with one new season or episode Jellyfin gives only that part. The card is always the show. */
+          var part = last.filter(function (i) { return i.SeriesId; }).map(function (i) { return i.SeriesId; });
+          return (part.length ? find({ includeItemTypes: "Series", ids: part.join(",") }) : Promise.resolve([])).then(items).then(function (x) {
+            return last.map(function (i) { var s = i.SeriesId ? x.filter(function (y) { return y.Id === i.SeriesId; })[0] : i; if (s && s.Type === "Series") s.more = Date.now() - Date.parse(s.PremiereDate) > 31536e6; return s; }).filter(Boolean);
+          });
         }); }, { href: url(v) })); });
       later(home.next = row(rows, "wide", t("Up Next"), upNext));
       /* The channels that people watch most. The list of all channels has the same order. */
