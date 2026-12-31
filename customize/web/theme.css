@@ -1,36 +1,41 @@
-/* Moonlight: the look of the Moonlight theme of Plex (dark blue-grey, a sky blue accent, small corners, a white frame) for every page of Jellyfin. Loaded by nginx after Jellyfin's own styles.
+/* The look of Plex for every page of Jellyfin: charcoal, a gold accent, colors of the current artwork behind the page (look.js), small corners and a white frame. Loaded by nginx after Jellyfin's own styles.
    It sets Jellyfin's own color variables, so new pages of a later version get the colors too. Nothing here loads from the internet.
    To change the colors, change the values below. */
 :root, [data-theme] {
-  --moon-bg: #0e161a; --moon-bg-rgb: 14, 22, 26; --moon-paper: #18242b; --moon-raised: #22323b; --moon-line: rgba(190, 216, 230, .12);
-  --moon-accent: #57b8e0; --moon-accent-rgb: 87, 184, 224; --moon-on-accent: #06131b; --moon-text: #eef3f5; --moon-soft: #a3b1b9; --moon-radius: .25rem;
-  /* The background of all pages: lighter in the corners, almost black in the middle */
-  --moon-back: radial-gradient(75% 85% at 62% 42%, #070b0d, rgba(7, 11, 13, 0)), linear-gradient(to bottom, #1d2d36, #121c21);
-  --jf-palette-primary-main: var(--moon-accent) !important; --jf-palette-primary-light: #96d3ee !important; --jf-palette-primary-dark: #82cae9 !important;
-  --jf-palette-primary-contrastText: var(--moon-on-accent) !important; --jf-palette-primary-mainChannel: 87 184 224 !important; --jf-palette-primary-contrastTextChannel: 6 19 27 !important;
-  --jf-palette-secondary-main: var(--moon-accent) !important; --jf-palette-secondary-light: #96d3ee !important; --jf-palette-secondary-dark: #82cae9 !important;
-  --jf-palette-secondary-contrastText: var(--moon-on-accent) !important; --jf-palette-secondary-mainChannel: 87 184 224 !important;
+  --moon-bg: #1a1a19; --moon-bg-rgb: 26, 26, 25; --moon-paper: #262625; --moon-raised: #363634; --moon-line: rgba(255, 255, 255, .12);
+  --moon-accent: #e5a00d; --moon-accent-rgb: 229, 160, 13; --moon-on-accent: #1a1300; --moon-text: #f2f1ef; --moon-soft: #b5b3af; --moon-radius: .25rem;
+  /* The background of pages without artwork: lighter in the corners */
+  --moon-back: radial-gradient(80% 90% at 0 0, #42403c, rgba(66, 64, 60, 0)), radial-gradient(80% 90% at 100% 0, #3c3b37, rgba(60, 59, 55, 0)), radial-gradient(80% 90% at 100% 100%, #3a3834, rgba(58, 56, 52, 0)), #1b1b1a;
+  --jf-palette-primary-main: var(--moon-accent) !important; --jf-palette-primary-light: #f6c14b !important; --jf-palette-primary-dark: #f0b231 !important;
+  --jf-palette-primary-contrastText: var(--moon-on-accent) !important; --jf-palette-primary-mainChannel: 229 160 13 !important; --jf-palette-primary-contrastTextChannel: 26 19 0 !important;
+  --jf-palette-secondary-main: var(--moon-accent) !important; --jf-palette-secondary-light: #f6c14b !important; --jf-palette-secondary-dark: #f0b231 !important;
+  --jf-palette-secondary-contrastText: var(--moon-on-accent) !important; --jf-palette-secondary-mainChannel: 229 160 13 !important;
   --jf-palette-background-default: var(--moon-bg) !important; --jf-palette-background-paper: var(--moon-paper) !important; --jf-palette-background-defaultImage: none !important;
-  --jf-palette-background-defaultChannel: 14 22 26 !important; --jf-palette-background-paperChannel: 24 36 43 !important;
-  --jf-palette-AppBar-defaultBg: var(--moon-bg) !important; --jf-palette-AppBar-gradient: none !important; --jf-palette-AppBar-transparentBg: rgba(14, 22, 26, .55) !important;
-  --jf-palette-text-primary: var(--moon-text) !important; --jf-palette-text-secondary: var(--moon-soft) !important; --jf-palette-text-primaryChannel: 238 243 245 !important; --jf-palette-text-secondaryChannel: 163 177 185 !important;
-  --jf-palette-action-active: var(--moon-text) !important; --jf-palette-action-hover: rgba(190, 216, 230, .08) !important; --jf-palette-action-selected: rgba(190, 216, 230, .16) !important; --jf-palette-action-focus: rgba(190, 216, 230, .14) !important;
+  --jf-palette-background-defaultChannel: 26 26 25 !important; --jf-palette-background-paperChannel: 38 38 37 !important;
+  --jf-palette-AppBar-defaultBg: var(--moon-bg) !important; --jf-palette-AppBar-gradient: none !important; --jf-palette-AppBar-transparentBg: rgba(26, 26, 25, .55) !important;
+  --jf-palette-text-primary: var(--moon-text) !important; --jf-palette-text-secondary: var(--moon-soft) !important; --jf-palette-text-primaryChannel: 242 241 239 !important; --jf-palette-text-secondaryChannel: 181 179 175 !important;
+  --jf-palette-action-active: var(--moon-text) !important; --jf-palette-action-hover: rgba(255, 255, 255, .08) !important; --jf-palette-action-selected: rgba(255, 255, 255, .16) !important; --jf-palette-action-focus: rgba(255, 255, 255, .14) !important;
   --jf-palette-divider: var(--moon-line) !important; --jf-palette-SnackbarContent-bg: var(--moon-raised) !important; --jf-palette-SnackbarContent-color: var(--moon-text) !important;
-  --jf-palette-Button-inheritContainedBg: var(--moon-raised) !important; --jf-palette-Button-inheritContainedHoverBg: #2d414c !important; --jf-palette-Avatar-defaultBg: #2f5a72 !important;
-  --jf-palette-FilledInput-bg: rgba(190, 216, 230, .08) !important; --jf-palette-FilledInput-hoverBg: rgba(190, 216, 230, .12) !important; --jf-palette-FilledInput-borderColor: rgba(190, 216, 230, .16) !important;
+  --jf-palette-Button-inheritContainedBg: var(--moon-raised) !important; --jf-palette-Button-inheritContainedHoverBg: #454441 !important; --jf-palette-Avatar-defaultBg: #5a564c !important;
+  --jf-palette-FilledInput-bg: rgba(255, 255, 255, .08) !important; --jf-palette-FilledInput-hoverBg: rgba(255, 255, 255, .12) !important; --jf-palette-FilledInput-borderColor: rgba(255, 255, 255, .16) !important;
   --jf-palette-common-background: var(--moon-bg) !important; --jf-card-borderRadius: var(--moon-radius) !important;
 }
 /* Flags of countries as pictures, also on Windows, which has none of its own */
 @font-face { font-family: "Moon Flags"; src: url(/custom/flags.woff2) format("woff2"); unicode-range: U+1F1E6-1F1FF; font-display: swap; }
 .moonFlag { font-family: "Moon Flags", "Noto Color Emoji", "Apple Color Emoji", sans-serif; font-style: normal; font-weight: 400; }
-* { scrollbar-color: #3a505c transparent !important; }
+* { scrollbar-color: #55534f transparent !important; }
 html { color-scheme: dark; }
-html .backgroundContainer:not(.withBackdrop) { background: var(--moon-back); }
+html { background: #1b1b1a; }
+html .backgroundContainer:not(.withBackdrop) { background: none; }
+/* Inter, a clear font close to the one of Plex. Farsi keeps Vazirmatn, see live.js. */
+@font-face { font-family: Inter; src: url(/custom/inter.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: Inter; src: url(/custom/inter-ext.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0, U+2C60-2C7F, U+A720-A7FF; }
+html:not(:lang(fa)), html:not(:lang(fa)) :is(body, h1, h2, h3, h4, button, input, select, textarea, .MuiTypography-root, .MuiButton-root, .MuiListItemText-primary, .MuiMenuItem-root, .emby-button, .emby-tab-button) { font-family: Inter, "Noto Sans", "Noto Sans HK", "Noto Sans JP", "Noto Sans KR", "Noto Sans SC", "Noto Sans TC", system-ui, sans-serif; }
 /* Colors that Jellyfin writes without a variable */
 html .collapseContent, html .formDialogFooter:not(.formDialogFooter-clear), html .formDialogHeader:not(.formDialogHeader-clear), html .paperList, html .visualCardBox, html .cardBox:not(.visualCardBox) .cardPadder { background-color: var(--moon-paper); }
-html .cardPadder .cardImageIcon { color: #4a626f; }
+html .cardPadder .cardImageIcon { color: #6b6964; }
 html .programCell-active { background: var(--moon-raised) !important; }
-html .defaultCardBackground1, html .defaultCardBackground2, html .defaultCardBackground3, html .defaultCardBackground4, html .defaultCardBackground5 { background-color: #1b2930; }
+html .defaultCardBackground1, html .defaultCardBackground2, html .defaultCardBackground3, html .defaultCardBackground4, html .defaultCardBackground5 { background-color: #2c2c2a; }
 
 /* Header and menu */
 html .skinHeader-withBackground, html .detailRibbon { background-image: none; }
@@ -47,6 +52,7 @@ html .cardOverlayContainer { background: linear-gradient(to top, rgba(var(--moon
   html.layout-desktop .card:hover .cardBox:not(.visualCardBox) .cardScalable { isolation: isolate; outline: 2px solid #fff; outline-offset: -2px; }
 }
 html .itemProgressBar { background: rgba(255, 255, 255, .25); }
+html .MuiLinearProgress-root { background-color: rgba(255, 255, 255, .25); } html .MuiLinearProgress-bar { background-color: #fff; }
 html .innerCardFooter { border-radius: 0 0 var(--moon-radius) var(--moon-radius); }
 html .sectionTitle { color: var(--moon-text); font-weight: 600; }
 
@@ -64,8 +70,8 @@ html .detailPageWrapperContainer { background-color: transparent; }
 html .backgroundContainer.withBackdrop { opacity: 1; background: linear-gradient(to right, rgba(var(--moon-bg-rgb), .94), rgba(var(--moon-bg-rgb), .8)); }
 html[dir="rtl"] .backgroundContainer.withBackdrop { background: linear-gradient(to left, rgba(var(--moon-bg-rgb), .94), rgba(var(--moon-bg-rgb), .8)); }
 html .detailImageContainer .cardScalable { box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, .55); }
-html .mainDetailButtons .btnPlay, html .mainDetailButtons .btnReplay { background: #fff; color: #06131b; border-radius: var(--moon-radius); }
-html .mainDetailButtons .btnPlay:hover, html .mainDetailButtons .btnPlay:focus, html .mainDetailButtons .btnReplay:hover, html .mainDetailButtons .btnReplay:focus { background: #dcedf7 !important; color: #06131b !important; }
+html .mainDetailButtons .btnPlay, html .mainDetailButtons .btnReplay { background: #fff; color: #1a1300; border-radius: var(--moon-radius); }
+html .mainDetailButtons .btnPlay:hover, html .mainDetailButtons .btnPlay:focus, html .mainDetailButtons .btnReplay:hover, html .mainDetailButtons .btnReplay:focus { background: #e9e7e3 !important; color: #1a1300 !important; }
 
 /* Player */
 html .osdPoster img { border-radius: var(--moon-radius); }
@@ -74,3 +80,56 @@ html .nowPlayingBar { background: var(--moon-paper); border-top: 1px solid var(-
 
 /* Farsi: Jellyfin puts the space of these icons on the wrong side */
 html[dir="rtl"] .MuiButton-startIcon { margin-left: 8px; margin-right: -4px; }
+
+/* Colors of the artwork behind the page, made by look.js */
+.moonField { position: fixed; z-index: -1; inset: 0; background: var(--moon-back); pointer-events: none; }
+.moonField i { position: absolute; inset: 0; opacity: 0; transition: opacity .9s; }
+.moonField i.on { opacity: 1; }
+.moonNoField .moonField { display: none; }
+html .MuiAppBar-root { background: none !important; box-shadow: none !important; }
+html .moonScrolled:not(.moonPinned) .MuiAppBar-root { background: rgba(20, 20, 19, .9) !important; }
+
+/* The menu of icons at the side of wide screens, and at the bottom of phones */
+.moonRail { display: none; }
+.moonRailOn .moonRail { position: fixed; z-index: 1101; inset-block: 0; inset-inline-start: 0; display: flex; flex-direction: column; gap: .35rem; box-sizing: border-box; width: 4.4rem; padding: 1rem .7rem; overflow: hidden auto; scrollbar-width: none; transition: width .18s, background .18s; }
+.moonRail a { display: flex; flex: 0 0 auto; align-items: center; gap: 1.1rem; height: 3rem; box-sizing: border-box; padding: 0 .75rem; border-radius: .4rem; color: #fff; font-size: .95rem; font-weight: 500; text-decoration: none; white-space: nowrap; opacity: .5; }
+.moonRail .material-icons { flex: 0 0 1.5rem; font-size: 1.5rem; }
+.moonRail a span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.moonRail a:hover, .moonRail a:focus-visible { opacity: 1; }
+.moonRail a[aria-current="page"] { opacity: 1; background: rgba(0, 0, 0, .28); color: var(--moon-accent); }
+.moonRail a:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.moonRail .end { margin-top: auto; }
+.moonRailOn:not(.moonPhone) .moonRail a span:last-child { opacity: 0; transition: opacity .18s; }
+.moonRailOn:not(.moonPhone) .moonRail:is(:hover, :focus-within) { width: 14.5rem; background: rgba(20, 20, 19, .97); box-shadow: 0 0 2rem rgba(0, 0, 0, .5); }
+.moonRailOn:not(.moonPhone) .moonRail:is(:hover, :focus-within) a span:last-child { opacity: 1; }
+.moonRailOn:not(.moonPhone) #reactRoot { padding-inline-start: 4.4rem; }
+.moonRailOn:not(.moonPhone) .MuiAppBar-root { width: calc(100% - 4.4rem); inset-inline: 4.4rem 0; }
+.moonRailOn:not(.moonPhone) .MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-child > a, .moonRailOn:not(.moonPhone) .MuiAppBar-root a[href="#/search"] { display: none; }
+.moonRailOn.moonPhone .moonRail { inset-block: auto 0; inset-inline: 0; flex-direction: row; justify-content: space-around; gap: 0; width: auto; height: calc(3.6rem + env(safe-area-inset-bottom)); padding: 0 .3rem env(safe-area-inset-bottom); overflow: hidden; background: #0f0f0e; }
+.moonRailOn.moonPhone .moonRail a { flex: 1 1 0; flex-direction: column; justify-content: center; gap: .15rem; min-width: 0; height: 3.6rem; padding: 0 .1rem; background: none; font-size: .72rem; opacity: .7; }
+.moonRailOn.moonPhone .moonRail a[aria-current="page"] { opacity: 1; }
+.moonRailOn.moonPhone .moonRail a span:last-child { max-width: 100%; }
+.moonRailOn.moonPhone .moonRail .end { margin: 0; }
+.moonRailOn.moonPhone .appfooter { bottom: calc(3.6rem + env(safe-area-inset-bottom)); }
+.moonRailOn.moonPhone #reactRoot { padding-bottom: 3.8rem; }
+@media (prefers-reduced-motion: reduce) { .moonField i, .moonRail, .moonRail a span { transition: none !important; } }
+
+/* Tabs and the TV guide */
+html .emby-tab-button { font-weight: 500; }
+html .emby-tab-button-active { color: #fff !important; box-shadow: inset 0 -3px 0 var(--moon-accent); }
+html .programCell, html .guide-channelHeaderCell { border: 2px solid transparent; border-radius: .5rem; background: rgba(255, 255, 255, .1); background-clip: padding-box; }
+html .guide-channelHeaderCell { background-color: rgba(0, 0, 0, .3); }
+html .programCell-active { background: rgba(255, 255, 255, .2) !important; background-clip: padding-box !important; }
+html .programCell:focus, html .programCell:hover { background: #f2f1ef !important; background-clip: padding-box !important; color: #151514; }
+html .programCell:is(:focus, :hover) .guideProgramSecondaryInfo { color: #3a3937; }
+
+/* People are round */
+html .personCard .cardScalable, html .personCard .cardImageContainer, html .personCard .cardOverlayContainer { border-radius: 50%; }
+html .personCard .cardBox, html .personCard .cardScalable { background: none; box-shadow: none; }
+html .personCard .cardPadder { padding-bottom: 100%; border-radius: 50%; background: rgba(255, 255, 255, .1); }
+html .personCard .cardImageContainer { background-position: center 18%; background-size: cover; }
+html .personCard .cardOverlayButton-br { inset-inline: 0; justify-content: center; }
+
+/* The logo of Jellyfin is not shown. The browser tab and the home screen of a phone get icon.png, see nginx/jellyfin.conf.template. */
+html img[src*="icon-transparent"], html .adminDrawerLogo, html .MuiButton-startIcon:has(> img[src*="icon-transparent"]) { display: none !important; }
+html .pageTitleWithDefaultLogo, html .splashLogo { background-image: none !important; }

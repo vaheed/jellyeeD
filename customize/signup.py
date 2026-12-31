@@ -104,15 +104,15 @@ REQ = threading.local()  # .fa: this visitor chose Farsi
 def tr(s): return FA.get(s, s) if getattr(REQ, "fa", False) else s
 
 CSS = """@font-face{font-family:Vazirmatn;src:url(/custom/vazirmatn.woff2) format("woff2");font-weight:100 900;font-display:swap}
-html{font-size:93%;background:#0e161a}*{box-sizing:border-box}body{margin:0;background:#0e161a;color:#d1d1d1;font:1rem/1.5 "Noto Sans",system-ui,sans-serif}:lang(fa),:lang(fa) input,:lang(fa) button{font-family:Vazirmatn,"Noto Sans",sans-serif}
+html{font-size:93%;background:#1a1a19}*{box-sizing:border-box}body{margin:0;background:#1a1a19;color:#d1d1d1;font:1rem/1.5 "Noto Sans",system-ui,sans-serif}:lang(fa),:lang(fa) input,:lang(fa) button{font-family:Vazirmatn,"Noto Sans",sans-serif}
 main{max-width:25rem;margin:0 auto;padding:2rem 1.5rem}h1{margin:0 0 1rem;font-size:1.5rem;font-weight:600;color:#fff}h2{margin:1.5rem 0 .5rem;font-size:1.1rem;font-weight:600;color:#fff}p{margin:0 0 1rem}
-label{display:block;margin:0 0 .25rem}input{display:block;width:100%;margin:0 0 .9rem;padding:.6em .75em;font:inherit;color:#fff;background:#18242b;border:1px solid #5f7885;border-radius:.25em}input[type=email],input[type=tel]{direction:ltr}input:focus{outline:0;border-color:#57b8e0;box-shadow:0 0 0 1px #57b8e0}
-button,.b{display:block;width:100%;margin:.65rem 0 0;padding:.7em 1em;font:inherit;font-weight:600;text-align:center;text-decoration:none;color:#06131b;background:#57b8e0;border:1px solid #57b8e0;border-radius:.25em;cursor:pointer}button:hover,.b:hover{background:#96d3ee}.b.g{color:#fff;background:none;border-color:#5f7885}.b.g:hover{background:#22323b}
-:focus-visible{outline:2px solid #96d3ee;outline-offset:2px}a{color:#96d3ee}.f{margin:1rem 0 0;display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem 1.25rem;font-size:.9em;color:#a8a8a8}.f a{color:#d1d1d1;text-decoration:none}.f a:hover{color:#fff;text-decoration:underline}.f{margin-top:.5rem;gap:.5rem}.f>a{flex:1 1 auto;padding:.55em .8em;font-size:.97em;text-align:center;white-space:nowrap;background:#18242b;border:1px solid #314550;border-radius:.25em}.f>a:hover{background:#22323b;border-color:#5f7885;text-decoration:none}
+label{display:block;margin:0 0 .25rem}input{display:block;width:100%;margin:0 0 .9rem;padding:.6em .75em;font:inherit;color:#fff;background:#262625;border:1px solid #7b7a76;border-radius:.25em}input[type=email],input[type=tel]{direction:ltr}input:focus{outline:0;border-color:#e5a00d;box-shadow:0 0 0 1px #e5a00d}
+button,.b{display:block;width:100%;margin:.65rem 0 0;padding:.7em 1em;font:inherit;font-weight:600;text-align:center;text-decoration:none;color:#1a1300;background:#e5a00d;border:1px solid #e5a00d;border-radius:.25em;cursor:pointer}button:hover,.b:hover{background:#f6c14b}.b.g{color:#fff;background:none;border-color:#7b7a76}.b.g:hover{background:#363634}
+:focus-visible{outline:2px solid #f6c14b;outline-offset:2px}a{color:#f6c14b}.f{margin:1rem 0 0;display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem 1.25rem;font-size:.9em;color:#a8a8a8}.f a{color:#d1d1d1;text-decoration:none}.f a:hover{color:#fff;text-decoration:underline}.f{margin-top:.5rem;gap:.5rem}.f>a{flex:1 1 auto;padding:.55em .8em;font-size:.97em;text-align:center;white-space:nowrap;background:#262625;border:1px solid #454441;border-radius:.25em}.f>a:hover{background:#363634;border-color:#7b7a76;text-decoration:none}
 .e{padding:.6rem .75rem;border:1px solid #ff8a80;border-radius:.25em;color:#ffb4ab}dl{margin:0 0 1rem}dt{color:#a8a8a8}dd{direction:ltr;text-align:start;margin:0 0 .75rem;font:600 1.2rem monospace;color:#fff;overflow-wrap:anywhere}
-.logo{display:block;border-radius:.25em;width:2rem;height:2rem;margin:0 0 1.5rem}.art .wall{position:absolute;top:0;left:0;right:0;height:28vh;background:center 25%/cover}.art .wall::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(to bottom,rgba(14,22,26,.35),rgba(14,22,26,.1) 40%,#0e161a)}.art main{position:relative;padding-top:23vh}.art .logo{position:absolute;top:1rem}
-@media(min-width:48em) and (min-aspect-ratio:1/1){.art main{position:fixed;top:0;bottom:0;inset-inline-start:0;width:25rem;max-width:none;margin:0;padding:1.5rem 2rem;display:flex;flex-direction:column;overflow-y:auto}.art main>*{flex-shrink:0}.art main::after{content:"";margin-bottom:auto}.art .logo{position:static;margin:0 0 auto}.art h1{margin-top:1.5rem}
-.art .wall{position:fixed;height:auto;bottom:0;left:auto;right:auto;inset-inline-start:25rem;inset-inline-end:0;background-position:center}.art .wall::after{background:linear-gradient(to right,#0e161a,rgba(14,22,26,0) 14rem)}[dir=rtl] .art .wall::after{background:linear-gradient(to left,#0e161a,rgba(14,22,26,0) 14rem)}}"""
+.art .wall{position:absolute;top:0;left:0;right:0;height:28vh;background:center 25%/cover}.art .wall::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(to bottom,rgba(26,26,25,.35),rgba(26,26,25,.1) 40%,#1a1a19)}.art main{position:relative;padding-top:23vh}
+@media(min-width:48em) and (min-aspect-ratio:1/1){.art main{position:fixed;top:0;bottom:0;inset-inline-start:0;width:25rem;max-width:none;margin:0;padding:1.5rem 2rem;display:flex;flex-direction:column;overflow-y:auto}.art main>*{flex-shrink:0}.art main::after{content:"";margin-bottom:auto}.art h1{margin-top:auto}
+.art .wall{position:fixed;height:auto;bottom:0;left:auto;right:auto;inset-inline-start:25rem;inset-inline-end:0;background-position:center}.art .wall::after{background:linear-gradient(to right,#1a1a19,rgba(26,26,25,0) 14rem)}[dir=rtl] .art .wall::after{background:linear-gradient(to left,#1a1a19,rgba(26,26,25,0) 14rem)}}"""
 
 def page(title, body, switch=None, help=False, art=True):
     """One look for all pages, the same as the login page (login.css): a panel, and the wallpaper of a random TV show beside it."""
@@ -120,8 +120,8 @@ def page(title, body, switch=None, help=False, art=True):
     if switch: foot += '<a href="%s?lang=%s" lang="%s">%s</a>' % (switch, "en" if fa else "fa", "en" if fa else "fa", "English" if fa else "فارسی")
     if help and TELEGRAM: foot += '<a class="h" href="https://t.me/%s">%s <bdi dir="ltr">@%s</bdi></a>' % (e(TELEGRAM, True), tr("Help on Telegram:"), e(TELEGRAM))
     walls = wallpapers() if art else []
-    return ('<!doctype html><html lang="%s" dir="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>%s</title><style>%s</style></head><body%s>%s<main>%s<h1>%s</h1>%s%s</main></body></html>' % (
-        "fa" if fa else "en", "rtl" if fa else "ltr", tr(title), CSS, ' class="art"' if walls else "", '<div class="wall" style="background-image:url(%s&amp;maxWidth=1600)"></div>' % e(secrets.choice(walls), True) if walls else "", '<img class="logo" src="/web/%s" alt="">' % LOGO[0] if LOGO else "", tr(title), body, '<div class="f">%s</div>' % foot if foot else "")).encode()
+    return ('<!doctype html><html lang="%s" dir="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/web/favicon.ico"><title>%s</title><style>%s</style></head><body%s>%s<main><h1>%s</h1>%s%s</main></body></html>' % (
+        "fa" if fa else "en", "rtl" if fa else "ltr", tr(title), CSS, ' class="art"' if walls else "", '<div class="wall" style="background-image:url(%s&amp;maxWidth=1600)"></div>' % e(secrets.choice(walls), True) if walls else "", tr(title), body, '<div class="f">%s</div>' % foot if foot else "")).encode()
 
 def form(err="", email="", mobile=""):
     e = html.escape
@@ -222,12 +222,12 @@ def admin_login(err=""):
       '<label for="p">Password</label><input id="p" name="p" type="password" autocomplete="current-password" required><button>Log in</button></form>' % A)
 
 ADMIN_CSS = """main{max-width:72rem;padding:2rem 1rem}h1{margin:0 0 1.5rem}
-.bar{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;margin-bottom:1.5rem;padding:.75rem 1rem;background:#18242b;border-radius:4px}.bar p{margin:0;flex:1 1 auto}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;margin-bottom:1.5rem;padding:.75rem 1rem;background:#262625;border-radius:4px}.bar p{margin:0;flex:1 1 auto}
 .tag{display:inline-block;padding:.1rem .6rem;border-radius:1rem;font-size:.875rem;font-weight:600;white-space:nowrap;background:#12391f;color:#8fe3a8}.tag.off{background:#3d2a10;color:#ffcf8a}
-form{margin:0}form button{width:auto;margin:0;padding:.45rem .8rem;font-size:.875rem;white-space:nowrap;color:#fff;background:#22323b;border:1px solid #5f7885;cursor:pointer}form button:hover{background:#314550}form .red{background:transparent;border-color:#c9665f;color:#ffb4ab}form .red:hover{background:#4a1512}
-table{border-collapse:collapse;width:100%}th{color:#bbb;font-size:.875rem;font-weight:600}td,th{text-align:left;padding:.7rem .75rem;border-bottom:1px solid #263842}tbody tr:hover{background:#142026}td.n{white-space:nowrap}td.m{overflow-wrap:anywhere}.none{color:#a0a0a0}
+form{margin:0}form button{width:auto;margin:0;padding:.45rem .8rem;font-size:.875rem;white-space:nowrap;color:#fff;background:#363634;border:1px solid #7b7a76;cursor:pointer}form button:hover{background:#454441}form .red{background:transparent;border-color:#c9665f;color:#ffb4ab}form .red:hover{background:#4a1512}
+table{border-collapse:collapse;width:100%}th{color:#bbb;font-size:.875rem;font-weight:600}td,th{text-align:left;padding:.7rem .75rem;border-bottom:1px solid #383735}tbody tr:hover{background:#212120}td.n{white-space:nowrap}td.m{overflow-wrap:anywhere}.none{color:#a0a0a0}
 .acts{display:flex;gap:.4rem;justify-content:flex-end}th:last-child{text-align:right}
-@media(max-width:62rem){table,tbody,tr,td{display:block}thead{display:none}tr{margin-bottom:1rem;padding:.5rem .25rem;border:1px solid #314550;border-radius:4px}td{display:flex;gap:1rem;padding:.35rem .75rem;border:0}td::before{content:attr(data-l);flex:0 0 5.5rem;color:#bbb}td.a::before{display:none}.acts{flex-wrap:wrap;justify-content:flex-start;padding-top:.4rem}form button{padding:.65rem .9rem}}"""
+@media(max-width:62rem){table,tbody,tr,td{display:block}thead{display:none}tr{margin-bottom:1rem;padding:.5rem .25rem;border:1px solid #454441;border-radius:4px}td{display:flex;gap:1rem;padding:.35rem .75rem;border:0}td::before{content:attr(data-l);flex:0 0 5.5rem;color:#bbb}td.a::before{display:none}.acts{flex-wrap:wrap;justify-content:flex-start;padding-top:.4rem}form button{padding:.65rem .9rem}}"""
 
 def admin_page(tok, query={}):
     """The admin pages. Overview, activity and the page of one user are in activity.py."""
@@ -392,10 +392,8 @@ def login_page():
         except (OSError, ValueError): time.sleep(5)
 
 WALLPAPERS = {"at": 0, "list": []}
-LOGO = []  # Jellyfin's icon; its file name changes with each version
 def load_wallpapers():
     try:
-        with urllib.request.urlopen(API + "/web/index.html", timeout=10) as x: LOGO[:] = re.findall(r"touchicon\.[0-9a-f]+\.png", x.read().decode())[:1]
         shows = api("GET", "/Items?recursive=true&includeItemTypes=Series&imageTypes=Backdrop&sortBy=DateLastContentAdded&sortOrder=Descending&limit=15&enableUserData=false")["Items"]
         WALLPAPERS["list"] = ["/Items/%s/Images/Backdrop?quality=80&tag=%s" % (i["Id"], i["BackdropImageTags"][0]) for i in shows if i.get("BackdropImageTags")]
     except (OSError, ValueError) as x: print("wallpapers:", type(x).__name__, flush=True)
