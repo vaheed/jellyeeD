@@ -289,10 +289,10 @@
       function url(v) { return v.CollectionType === "livetv" ? LIVE : v.CollectionType === "movies" ? "#/movies?topParentId=" + v.Id + "&collectionType=movies" : v.CollectionType === "tvshows" ? "#/tv?topParentId=" + v.Id + "&collectionType=tvshows" : "#/list?parentId=" + v.Id + "&serverId=" + v.ServerId; }
       var media = views.filter(function (v) { return v.CollectionType === "movies" || v.CollectionType === "tvshows" || v.CollectionType === "homevideos" || !v.CollectionType; });
       var live = views.filter(function (v) { return v.CollectionType === "livetv"; })[0];
-      /* The newest first, and only titles that came out in the last year. A library with fewer than 8 of them is filled up with the next newest releases. */
+      /* The newest first, and only titles that came out in the last year. */
       media.forEach(function (v, n) { later(row(rows, "", fresh(v.Name), function () {
         return kept(user, "Items/Latest", { userId: user, parentId: v.Id, limit: 60, imageTypeLimit: 1, enableImageTypes: "Primary", fields: "DateCreated" }).then(items).then(function (l) {
-          var last = l.filter(function (i) { return Date.now() - out(i) < 31536e6; }); return last.concat(l.filter(function (i) { return last.indexOf(i) < 0; }).sort(function (a, b) { return out(b) - out(a); }).slice(0, Math.max(0, 8 - last.length))).slice(0, 24);
+          var last = l.filter(function (i) { return Date.now() - out(i) < 31536e6; }); return last.slice(0, 24);
         }); }, { href: url(v) })); });
       later(home.next = row(rows, "wide", t("Up Next"), upNext));
       /* The channels that people watch most. The list of all channels has the same order. */
