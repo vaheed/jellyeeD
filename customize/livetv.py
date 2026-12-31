@@ -111,6 +111,15 @@ def config(path):
         out[part].append(line)
     return out
 
+def pick_logos(all, feeds):
+    """channel, or channel-feed -> address. A logo of another feed can be the one of a local station, so it is never used for the channel."""
+    main = {(x["channel"], x["id"]) for x in feeds if x["is_main"]}; out = {}
+    for l in sorted(all, key=lambda l: bool(l["feed"])):
+        if not l["in_use"] or l["format"] not in ("PNG", "JPEG", "WebP"): continue
+        if l["feed"]: out.setdefault(l["channel"] + "-" + l["feed"], l["url"])
+        if not l["feed"] or (l["channel"], l["feed"]) in main: out.setdefault(l["channel"], l["url"])
+    return out
+
 def build(data, conf, minutes=None):
     """minutes: how long each channel was watched lately. The most watched come first, then the order of tv-channels.txt."""
     minutes = minutes or {}; f = data + "/tv.json"
@@ -118,9 +127,7 @@ def build(data, conf, minutes=None):
     except (OSError, ValueError): old = {"channels": {}, "next": {"fa": 1, "world": 501}}
     load = lambda n: json.loads(get(SRC + n + ".json", 60_000_000, 60)[1].decode())
     channels = {c["id"]: c for c in load("channels")}; feeds = load("feeds"); streams = {}; blocked = {b["channel"] for b in load("blocklist")}
-    logos = {}
-    for l in load("logos"):
-        if l["in_use"] and l["format"] in ("PNG", "JPEG", "WebP"): logos.setdefault(l["channel"], l["url"])
+    logos = pick_logos(load("logos"), feeds)
     for s in load("streams"):
         if s["channel"] and ".m3u8" in s["url"] and not SKIP.match(s["url"]) and not s["referrer"] and not s["user_agent"] and "Geo-blocked" not in s["labels"]: streams.setdefault(s["channel"], []).append(s)
     size = lambda s: -min(int(re.sub(r"\D", "", s["quality"] or "") or 0), 1080)
@@ -157,7 +164,7 @@ def build(data, conf, minutes=None):
         if key in out and out[key] < 1: new["out"][key] = 1; continue
         if was and was["group"] == group and not rank: number = was["number"]
         else: number = new["next"][group]; new["next"][group] += 1
-        new["channels"][key] = {"name": name, "group": group, "number": number, "logo": logos.get(logo, ""), "url": url, "kinds": channels.get(logo, {}).get("categories", []), "lang": "fa" if group == "fa" else spoken.get(key) or spoken.get(logo) or "", "country": channels.get(logo, {}).get("country", "").replace("UK", "GB")}
+        new["channels"][key] = {"name": name, "group": group, "number": number, "logo": logos.get(key) or logos.get(logo, ""), "url": url, "kinds": channels.get(logo, {}).get("categories", []), "lang": "fa" if group == "fa" else spoken.get(key) or spoken.get(logo) or "", "country": channels.get(logo, {}).get("country", "").replace("UK", "GB")}
     with open(f + ".tmp", "w") as h: json.dump(new, h)
     os.replace(f + ".tmp", f)
     return {k: c["number"] for k, c in new["channels"].items()} != {k: c["number"] for k, c in old["channels"].items()}, len(want), new["channels"]
