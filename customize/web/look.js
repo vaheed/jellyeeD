@@ -75,6 +75,9 @@
     });
   }
   document.addEventListener("DOMContentLoaded", function () {
+    /* The title of the browser tab */
+    function tab() { var n = farsi() ? name(document.title) : document.title; if (n !== document.title) document.title = n; }
+    new MutationObserver(tab).observe(document.head, { childList: true, subtree: true, characterData: true }); tab();
     var soon; new MutationObserver(function () { if (!soon) soon = setTimeout(function () { soon = 0; translate(); }, 30); }).observe(document.body, { childList: true, subtree: true });
     field = document.createElement("div"); field.className = "moonField"; document.body.insertBefore(field, document.body.firstChild);
     rail = document.createElement("nav"); rail.className = "moonRail"; document.body.appendChild(rail);
