@@ -3,7 +3,7 @@ import html, ipaddress, json, os, re, secrets, smtplib, sqlite3, ssl, sys, threa
 from email.message import EmailMessage
 from email.utils import formatdate, make_msgid
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import comments, livetv, relay
+import activity, comments, livetv, relay
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from socketserver import ThreadingMixIn
 API = "http://127.0.0.1:18097"
@@ -28,7 +28,7 @@ def db():
     c.execute("create table if not exists settings(k text primary key, v text)")
     c.execute("create table if not exists watched(day text, channel text, minutes integer, primary key(day, channel))")
     c.execute("create table if not exists resets(created integer, email text, ip text)")
-    comments.tables(c)
+    comments.tables(c); activity.tables(c)
     return c
 
 def is_open():
@@ -201,35 +201,42 @@ def admin_login(err=""):
       '<label for="p">Password</label><input id="p" name="p" type="password" autocomplete="current-password" required><button>Log in</button></form>' % A)
 
 ADMIN_CSS = """main{max-width:72rem;padding:2rem 1rem}h1{margin:0 0 1.5rem}
-.bar{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;margin-bottom:1.5rem;padding:.75rem 1rem;background:#1b1b1b;border-radius:6px}.bar p{margin:0;flex:1 1 auto}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;margin-bottom:1.5rem;padding:.75rem 1rem;background:#171b26;border-radius:6px}.bar p{margin:0;flex:1 1 auto}
 .tag{display:inline-block;padding:.1rem .6rem;border-radius:1rem;font-size:.875rem;font-weight:600;white-space:nowrap;background:#12391f;color:#8fe3a8}.tag.off{background:#3d2a10;color:#ffcf8a}
-form{margin:0}form button{width:auto;margin:0;padding:.45rem .8rem;font-size:.875rem;white-space:nowrap;background:#2c2c2c;border:1px solid #66708c;cursor:pointer}form button:hover{background:#323a4f}form .red{background:transparent;border-color:#c9665f;color:#ffb4ab}form .red:hover{background:#4a1512}
-table{border-collapse:collapse;width:100%}th{color:#bbb;font-size:.875rem;font-weight:600}td,th{text-align:left;padding:.7rem .75rem;border-bottom:1px solid #333}tbody tr:hover{background:#181818}td.n{white-space:nowrap}td.m{overflow-wrap:anywhere}.none{color:#a0a0a0}
+form{margin:0}form button{width:auto;margin:0;padding:.45rem .8rem;font-size:.875rem;white-space:nowrap;color:#fff;background:#232938;border:1px solid #66708c;cursor:pointer}form button:hover{background:#323a4f}form .red{background:transparent;border-color:#c9665f;color:#ffb4ab}form .red:hover{background:#4a1512}
+table{border-collapse:collapse;width:100%}th{color:#bbb;font-size:.875rem;font-weight:600}td,th{text-align:left;padding:.7rem .75rem;border-bottom:1px solid #2a3142}tbody tr:hover{background:#141823}td.n{white-space:nowrap}td.m{overflow-wrap:anywhere}.none{color:#a0a0a0}
 .acts{display:flex;gap:.4rem;justify-content:flex-end}th:last-child{text-align:right}
 @media(max-width:62rem){table,tbody,tr,td{display:block}thead{display:none}tr{margin-bottom:1rem;padding:.5rem .25rem;border:1px solid #3a3a3a;border-radius:6px}td{display:flex;gap:1rem;padding:.35rem .75rem;border:0}td::before{content:attr(data-l);flex:0 0 5.5rem;color:#bbb}td.a::before{display:none}.acts{flex-wrap:wrap;justify-content:flex-start;padding-top:.4rem}form button{padding:.65rem .9rem}}"""
 
-def admin_page(tok):
-    e = html.escape; c = db()
-    try: info = {r[0].lower(): r[1:] for r in c.execute("select username,email,mobile,created from signups")}
-    finally: c.close()
+def admin_page(tok, query={}):
+    """The admin pages. Overview, activity and the page of one user are in activity.py."""
+    e = html.escape; view = query.get("view", ""); view = view if view in ("users", "activity", "comments", "user") else ""; c = db()
     btn = lambda do, uid, text, red=False: '<form method="post" action="%s"><input type="hidden" name="t" value="%s"><input type="hidden" name="do" value="%s"><input type="hidden" name="id" value="%s"><button%s>%s</button></form>' % (A, tok, do, uid, ' class="red"' if red else "", text)
+    out = lambda title, body: page(title, '<style>%s%s</style>%s%s<div class="acts" style="margin-top:2rem">%s</div>' % (ADMIN_CSS, activity.CSS, activity.tabs("users" if view == "user" else view), body, btn("logout", "", "Log out")), art=False)
+    try:
+        if view == "": return out("Overview", activity.overview(c, api))
+        if view == "activity": return out("Activity", activity.activity(api, query))
+        if view == "user" and re.match(r"^[0-9a-f]{32}\Z", query.get("id", "")): name, body = activity.user_page(c, api, query["id"], btn); return out(e(name), body)
+        if view == "comments": return out("Comments", activity.comment_feed(c.execute(activity.COMMENTS + "order by c.id desc limit 200").fetchall(), btn, {u["Id"] for u in api("GET", "/Users")}))
+        info = {r[0].lower(): r[1:] for r in c.execute("select username,email,mobile,created from signups")}
+        time30 = dict(c.execute("select user,sum(minutes) from plays where day>? group by user", (time.strftime("%Y-%m-%d", time.gmtime(time.time() - 30 * 86400)),)))
+    finally: c.close()
     cell = lambda label, text, kind="m": '<td class="%s" data-l="%s">%s</td>' % (kind, label, text or '<span class="none">None</span>')
     users = sorted((u for u in api("GET", "/Users") if not u["Policy"]["IsAdministrator"]), key=lambda u: -(info.get(u["Name"].lower(), ("", "", 0))[2])); rows = ""
     for u in users:
         i = info.get(u["Name"].lower(), ("", "", 0)); off = u["Policy"]["IsDisabled"]
-        rows += "<tr>" + cell("Username", "<b>%s</b>" % e(u["Name"])) + cell("Email", e(i[0])) + cell("Mobile", e(i[1]), "n") + cell("Joined", time.strftime("%Y-%m-%d", time.gmtime(i[2])) if i[2] else "", "n") + \
-            cell("Status", '<span class="tag%s">%s</span>' % (" off" if off else "", "Disabled" if off else "Active"), "n") + \
+        rows += "<tr>" + cell("Username", "<b>%s</b>" % activity.user_link(u["Id"], u["Name"])) + cell("Email", e(i[0])) + cell("Mobile", e(i[1]), "n") + cell("Joined", time.strftime("%Y-%m-%d", time.gmtime(i[2])) if i[2] else "", "n") + \
+            cell("Last seen", activity.ago(u.get("LastActivityDate")), "n") + cell("30 days", activity.long(time30.get(u["Id"], 0)), "n") + cell("Status", '<span class="tag%s">%s</span>' % (" off" if off else "", "Disabled" if off else "Active"), "n") + \
             '<td class="a"><div class="acts">%s%s%s</div></td></tr>' % (btn("password", u["Id"], "New password"), btn("enable" if off else "disable", u["Id"], "Enable" if off else "Disable"), btn("delete", u["Id"], "Delete", True))
     o = is_open()
-    table = '<table><thead><tr><th>Username</th><th>Email</th><th>Mobile</th><th>Joined</th><th>Status</th><th>Actions</th></tr></thead><tbody>%s</tbody></table>' % rows if rows else "<p>No users yet. New accounts appear here after signup.</p>"
-    return page("Signup admin", '<style>%s</style><div class="bar"><p>Signup <span class="tag%s">%s</span></p>%s%s</div><h2>Users (%d)</h2>%s' % (
-        ADMIN_CSS, "" if o else " off", "Open" if o else "Closed", btn("close" if o else "open", "", "Close signup" if o else "Open signup"), btn("logout", "", "Log out"), len(users), table), art=False)
+    table = '<table><thead><tr><th>Username</th><th>Email</th><th>Mobile</th><th>Joined</th><th>Last seen</th><th>30 days</th><th>Status</th><th>Actions</th></tr></thead><tbody>%s</tbody></table>' % rows if rows else "<p>No users yet. New accounts appear here after signup.</p>"
+    return out("Users (%d)" % len(users), '<div class="bar"><p>Signup <span class="tag%s">%s</span></p>%s</div>%s' % ("" if o else " off", "Open" if o else "Closed", btn("close" if o else "open", "", "Close signup" if o else "Open signup"), table))
 
 def admin_ask(tok, do, u):
     """Asks before something that cannot be undone. Pages have no scripts, so this is a page of its own."""
-    text, button = {"delete": ("The account, its watch history, its comments and its email and mobile number are removed. This cannot be undone.", "Delete user"),
+    text, button = {"delete": ("The account, its watch history, its activity, comments and ratings and its email and mobile number are removed. This cannot be undone.", "Delete user"),
                     "password": ("The old password stops working and the user has to log in again on every device.", "Set new password")}[do]
-    return page(button, '<dl><dt>Username</dt><dd>%s</dd></dl><p>%s</p><form method="post" action="%s"><input type="hidden" name="t" value="%s"><input type="hidden" name="do" value="%s"><input type="hidden" name="id" value="%s"><input type="hidden" name="sure" value="1"><button%s>%s</button></form><a class="b g" href="%s">Cancel</a>' % (
+    return page(button, '<dl><dt>Username</dt><dd>%s</dd></dl><p>%s</p><form method="post" action="%s"><input type="hidden" name="t" value="%s"><input type="hidden" name="do" value="%s"><input type="hidden" name="id" value="%s"><input type="hidden" name="sure" value="1"><button%s>%s</button></form><a class="b g" href="%s?view=users">Cancel</a>' % (
         html.escape(u["Name"]), text, A, tok, do, u["Id"], ' style="background:#b3261e"' if do == "delete" else "", button, A))
 
 class H(BaseHTTPRequestHandler):
@@ -237,8 +244,8 @@ class H(BaseHTTPRequestHandler):
     def session(self):
         m = re.search(r"(?:^|; )sa=([\w-]+)", self.headers.get("Cookie", "")); v = SESSIONS.get(m.group(1)) if m else None
         return (m.group(1), v[1]) if v and v[0] > time.time() else None
-    def go(self, cookie=None):
-        self.send_response(303); self.send_header("Location", A); self.send_header("Content-Length", "0"); self.send_header("Cache-Control", "no-store")
+    def go(self, cookie=None, view=""):
+        self.send_response(303); self.send_header("Location", A + ("?view=" + view if view else "")); self.send_header("Content-Length", "0"); self.send_header("Cache-Control", "no-store")
         if cookie: self.send_header("Set-Cookie", "sa=%s; Path=%s; Max-Age=7200; HttpOnly; Secure; SameSite=Strict" % (cookie, A))
         self.end_headers()
     def admin(self, f):
@@ -253,7 +260,11 @@ class H(BaseHTTPRequestHandler):
         elif do in ("open", "close"):
             c = db()
             with c: c.execute("insert or replace into settings values('open',?)", ("1" if do == "open" else "0",))
-            c.close()
+            c.close(); return self.go(view="users")
+        elif do == "uncomment" and re.match(r"^[0-9]{1,15}\Z", f.get("id", "")):
+            c = db()
+            with c: c.execute("delete from comments where id=?", (int(f["id"]),))
+            c.close(); return self.go(view="comments")
         elif do in ("enable", "disable") and re.match(r"^[0-9a-f]{32}\Z", f.get("id", "")):
             p = api("GET", "/Users/" + f["id"])["Policy"]
             if p["IsAdministrator"]: return self.send(403, page("Not allowed", ""))
@@ -264,14 +275,14 @@ class H(BaseHTTPRequestHandler):
             if f.get("sure") != "1": return self.send(200, admin_ask(s[1], do, u))
             if do == "password":
                 pw = password(); api("POST", "/Users/Password?userId=" + u["Id"], {"NewPw": pw})
-                return self.send(200, page("New password", '<p>Write this down now. It is shown only once.</p><dl><dt>Username</dt><dd>%s</dd><dt>Password</dt><dd>%s</dd></dl><a class="b" href="%s">Back to users</a>' % (html.escape(u["Name"]), pw, A)))
+                return self.send(200, page("New password", '<p>Write this down now. It is shown only once.</p><dl><dt>Username</dt><dd>%s</dd><dt>Password</dt><dd>%s</dd></dl><a class="b" href="%s?view=users">Back to users</a>' % (html.escape(u["Name"]), pw, A)))
             api("DELETE", "/Users/" + u["Id"]); comments.forget(db, u["Id"])
             c = db()
             with c:
                 c.execute("delete from resets where email in (select email from signups where lower(username)=lower(?))", (u["Name"],))
                 c.execute("delete from signups where lower(username)=lower(?)", (u["Name"],))
             c.close()
-        self.go()
+        self.go(view="" if do == "logout" else "users")
     def send(self, code, body):
         self.send_response(code)
         for k, v in (("Content-Type", "text/html; charset=utf-8"), ("Content-Length", str(len(body))), ("Cache-Control", "no-store"), ("X-Frame-Options", "DENY"), ("Referrer-Policy", "no-referrer"),
@@ -285,7 +296,7 @@ class H(BaseHTTPRequestHandler):
         REQ.fa = path != A and (self.new_lang or ("fa" if re.search(r"(?:^|; )lang=fa(?:;|$)", self.headers.get("Cookie", "")) else "en")) == "fa"
     def do_DELETE(self): comments.handle(self, db, "DELETE")
     def do_GET(self):
-        if self.path.startswith(("/custom/comments", "/custom/ratings")): return comments.handle(self, db, "GET")
+        if self.path.startswith(("/custom/comments", "/custom/ratings", "/custom/browse")): return comments.handle(self, db, "GET")
         self.language()
         p = self.path.split("?")[0]
         if p == "/custom/wallpapers.json":
@@ -308,12 +319,12 @@ class H(BaseHTTPRequestHandler):
         if self.path.split("?")[0] == F: return self.send(200, forgot_form())
         if self.path.split("?")[0] == A:
             s = self.session()
-            try: return self.send(200, admin_page(s[1]) if s else admin_login())
+            try: return self.send(200, admin_page(s[1], dict(urllib.parse.parse_qsl(self.path.partition("?")[2]))) if s else admin_login())
             except (OSError, ValueError): return self.send(503, page("Not available", "<p>Jellyfin is not answering. Try again in a minute.</p>"))
         self.send(200, form()) if self.path.split("?")[0] == "/signup" else self.send(404, page("Not found", ""))
     def do_HEAD(self): self.do_GET()
     def do_POST(self):
-        if self.path.startswith("/custom/comments"): return comments.handle(self, db, "POST")
+        if self.path.startswith(("/custom/comments", "/custom/scores")): return comments.handle(self, db, "POST")
         self.language()
         try: n = int(self.headers.get("Content-Length", "0"))
         except ValueError: n = -1
@@ -434,5 +445,6 @@ if __name__ == "__main__":
     db().close()
     threading.Thread(target=live_tv, daemon=True).start()
     threading.Thread(target=login_page, daemon=True).start()
+    threading.Thread(target=activity.count, args=(db, api), daemon=True).start()
     threading.Thread(target=comments.keep_ratings, args=(db,), daemon=True).start()
     S(("127.0.0.1", 18098), H).serve_forever()
