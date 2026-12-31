@@ -112,3 +112,6 @@ html .moonPlex .mainDetailButtons .detailButton:is(.btnPlay, .btnReplay):is(:hov
 .layout-mobile .moonPlex .detailButton:is(.btnPlay, .btnReplay) { flex: 1 0 100%; width: 100%; } .layout-mobile .moonPlex .detailButton:is(.btnPlay, .btnReplay) .detailButton-content { flex-direction: row; gap: .5rem; width: 100%; height: 3.2rem; border-radius: 2rem; font-weight: 600; } .layout-mobile .moonPlex .detailButton:is(.btnPlay, .btnReplay)::after { display: none; } .layout-mobile .moonPlex .detailButton:is(.btnPlay, .btnReplay) .detailButton-content::after { content: attr(data-name); font-size: 1.05rem; }
 .layout-mobile .moonPlex .detailButton:not(.btnPlay, .btnReplay) .detailButton-content { height: 2.4rem; background: none; }
 [dir="rtl"] .moonComments textarea:placeholder-shown { direction: rtl; text-align: right; }   /* an empty box has no language yet */
+/* Jellyfin's own backdrop (a setting of the user) would show the same picture a second time. */
+body:has(#itemDetailPage.moonPlex:not(.hide)) .backdropContainer { display: none; }
+body:has(#itemDetailPage.moonPlex:not(.hide)) .backgroundContainer.withBackdrop { background: none; }
