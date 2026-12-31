@@ -24,7 +24,7 @@ if healthy "$NEW"; then
   docker compose restart customize; sleep 3   # puts our login page look back
   curl -s -k -H "Host: $SITE" https://127.0.0.1/web/ | grep -q custom/live.js && echo "Farsi button: OK" || echo "WARNING: the Farsi button is missing. See README.md."
   PAGE=$(curl -s -k -H "Host: $SITE" https://127.0.0.1/web/ || true); LOST=""
-  for f in theme.css home.css home.js details.css details.js; do
+  for f in theme.css home.css home.js names.js details.css details.js; do
     [[ $PAGE == *"custom/$f"* ]] && curl -sfk -o /dev/null -H "Host: $SITE" "https://127.0.0.1/custom/$f" || LOST="$LOST $f"
   done
   [ -z "$LOST" ] && echo "Theme, home page and comments: OK" || echo "WARNING: missing on the page:$LOST. See \"Theme, home page and comments\" in README.md."
