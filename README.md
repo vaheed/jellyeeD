@@ -2,6 +2,20 @@
 
 A ready-to-run [Jellyfin](https://jellyfin.org) server in one folder. Jellyfin itself is the official image and is never modified, so you can upgrade it at any time and keep every customization.
 
+![Home page](screenshots/home.jpg)
+
+| Movie page | Live TV |
+|---|---|
+| ![Movie page](screenshots/movie.jpg) | ![Live TV](screenshots/live-tv.jpg) |
+| **Farsi home page** | **Farsi show page** |
+| ![Farsi home page](screenshots/home-farsi.jpg) | ![Farsi show page](screenshots/show-farsi.jpg) |
+| **Genres and countries** | **Login page** |
+| ![Genres and countries](screenshots/genres.jpg) | ![Login page](screenshots/login.jpg) |
+
+<img src="screenshots/home-phone.jpg" alt="Home page on a phone" width="260">
+
+The pictures come from a test server with test users.
+
 **What it adds**
 
 - Signup page with email and mobile number
@@ -18,7 +32,8 @@ A ready-to-run [Jellyfin](https://jellyfin.org) server in one folder. Jellyfin i
 - Login page with wallpapers of the latest TV shows, a new one every 30 seconds, and the same look on the signup, forgot password and apps pages
 - Your domain name on the loading screen, in the browser tab and as the name of the installed web app, with an own icon in place of the Jellyfin logo
 - Apps page with the server address and links to the TV and phone apps
-- A page for live TV with categories, search, favorites, recently watched and popular channels
+- A page for live TV with languages, categories, search, favorites, recently watched and popular channels
+- Popular channels in Persian, English, Arabic, Turkish, Kurdish, German, French, Spanish, Italian, Russian, Hindi and more. Religious channels are never shown
 - Live TV from the public [iptv-org](https://github.com/iptv-org/iptv) list, tested every hour so only working channels stay, with a relay that makes them start faster
 - HTTPS through nginx, with Jellyfin's own password reset page blocked
 - Upgrade with one command, with a backup and an automatic way back
@@ -154,9 +169,13 @@ It asks for a mailbox, sends a test email, and saves it only if the test works. 
 
 ### Live TV
 
-Live TV opens a page with all channels. It has categories, a search, the favorites of the user, the channels they watched last and the popular ones. Categories and countries come from the iptv-org list.
+Live TV opens a page with all channels. It has languages, categories, a search, the favorites of the user, the channels they watched last and the popular ones. Languages, categories and countries come from the iptv-org list.
 
 To hide a channel, put its id under `[hide]` in `customize/tv-channels.txt`. The ids are in `data/signup/tv.json`.
+
+Religious channels are never shown, in any language. The list of iptv-org does not mark all of them, so names are checked too. To change this, look for `FAITH` in `customize/livetv.py`.
+
+To add a channel, write `Name | channel id` under `[world]`. A channel is shown only while it plays well on your server, so with a slow connection to other countries fewer channels appear. `customize/tv-channels.example.txt` has the full list; copy new lines from it to your own file after an update.
 
 Every hour each channel is tested: the video must arrive faster than it plays, and new video must keep coming. A channel that fails is removed at once and comes back after two good checks in a row.
 
