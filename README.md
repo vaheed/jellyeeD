@@ -204,6 +204,7 @@ To move to a new server: clone this repository, unpack the file in the folder, r
 - Existing passwords cannot be shown, because Jellyfin does not store them in readable form. **New password** sets a new one and shows it once.
 - Signup allows 5 new accounts per visitor address each hour and 200 per day. If your router replaces visitor addresses with its own, all visitors share a limit of 60 per hour.
 - Jellyfin's own Forgot Password is blocked in nginx. Keep it blocked.
+- Password guessing is slowed down. Login allows 10 tries at once and then 10 a minute for each visitor address, for users and admins (`login` in `nginx/jellyfin.conf.template`). The admin pages block an address for 15 minutes after 5 wrong passwords (30 for a private address, because all visitors behind one router share it), and `docker compose restart customize` ends a block. New users are also locked after 20 wrong passwords in a row; **Enable** on the admin pages unlocks them. Jellyfin does not lock admins, so use a long password that you use nowhere else.
 
 ## Credits
 

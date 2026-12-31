@@ -196,6 +196,27 @@ def check_admin(name, pw):
     urllib.request.urlopen(urllib.request.Request(API + "/Sessions/Logout", data=b"", headers={"Authorization": 'MediaBrowser Token="%s"' % d["AccessToken"]}), timeout=30).close()
     return d["User"]["Policy"]["IsAdministrator"]
 
+FAILED = {}  # visitor address -> [wrong passwords, time when they are forgotten]
+BLOCK = 900
+def tries(ip):
+    """5 wrong passwords for one visitor. A private address stands for everybody behind that router, see per_hour."""
+    return 30 if per_hour(ip) > PER_IP_HOUR else 5
+def may_try(ip):
+    """Counts a login before the password is checked, so many at the same moment do not get more tries. False while the address is blocked."""
+    with LOCK:
+        now = time.time()
+        for k in [k for k, v in FAILED.items() if v[1] <= now]: del FAILED[k]
+        v = FAILED.setdefault(ip, [0, 0])
+        if v[0] >= tries(ip): return False
+        v[0] += 1; v[1] = now + BLOCK
+        if v[0] == tries(ip): print("admin login: last try for", ip, flush=True)
+        return True
+def not_wrong(ip, right):
+    """The password was right, or Jellyfin did not answer and the try does not count."""
+    with LOCK:
+        if right: FAILED.pop(ip, None)
+        elif ip in FAILED: FAILED[ip][0] -= 1
+
 def admin_login(err=""):
     return page("Signup admin", ('<p class="e" role="alert">%s</p>' % html.escape(err) if err else "") + '<form method="post" action="%s"><input type="hidden" name="do" value="login"><label for="u">Jellyfin admin username</label><input id="u" name="u" autocomplete="username" required>'
       '<label for="p">Password</label><input id="p" name="p" type="password" autocomplete="current-password" required><button>Log in</button></form>' % A)
@@ -251,7 +272,12 @@ class H(BaseHTTPRequestHandler):
     def admin(self, f):
         s = self.session(); do = f.get("do")
         if do == "login":
-            if not check_admin(f.get("u", ""), f.get("p", "")): return self.send(401, admin_login("Wrong username or password, or not an admin."))
+            ip = self.headers.get("X-Real-IP", "?")
+            if not may_try(ip): return self.send(429, admin_login("Too many wrong passwords. Please wait 15 minutes."))
+            try: ok = check_admin(f.get("u", ""), f.get("p", ""))
+            except (OSError, ValueError): not_wrong(ip, False); raise
+            if not ok: return self.send(401, admin_login("Wrong username or password, or not an admin."))
+            not_wrong(ip, True)
             now = time.time()
             for k in [k for k, v in list(SESSIONS.items()) if v[0] < now]: SESSIONS.pop(k, None)
             k = secrets.token_urlsafe(32); SESSIONS[k] = (now + 7200, secrets.token_urlsafe(32)); return self.go(k)

@@ -20,6 +20,10 @@ limit_req_zone $signup_key zone=signup:1m rate=10r/m;
 limit_req_zone $server_name zone=signupall:1m rate=120r/m;
 limit_req_zone $client_ip zone=comments:1m rate=5r/s;
 limit_req_zone $binary_remote_addr zone=signupadmin:1m rate=40r/m;
+# Password guessing on Jellyfin's own login: 10 tries a minute for one visitor. The second limit counts connections, for visitors behind one
+# router and for somebody who sends a made-up address with the CDN name.
+limit_req_zone $signup_key zone=login:1m rate=10r/m;
+limit_req_zone $binary_remote_addr zone=loginconn:1m rate=60r/m;
 server {
     listen 80;
     server_name _;
@@ -34,6 +38,7 @@ server {
     location ^~ /signup { return 301 https://${SITE_HOST}$request_uri; }
     client_max_body_size 0;
     location ~* forgotpassword { return 403; }
+    location ~* "/users/(authenticatebyname|[^/]+/authenticate)/?$" { limit_req zone=login burst=9 nodelay; limit_req zone=loginconn burst=30 nodelay; limit_req_status 429; client_max_body_size 8k; proxy_pass http://127.0.0.1:18097; include /etc/nginx/media-proxy.conf; }
     location ~* "/(videos|audio|subtitles)/.*\"" { return 403; }
     location / { proxy_pass http://127.0.0.1:18097; include /etc/nginx/media-proxy.conf; }
 }
@@ -75,6 +80,7 @@ server {
     location = /signup/admin { if ($signup != "https://${SITE_HOST}") { return 301 https://${SITE_HOST}/signup/admin; } limit_req zone=signupadmin burst=20 nodelay; client_max_body_size 8k; proxy_pass http://127.0.0.1:18098; include /etc/nginx/media-proxy.conf; }
     client_max_body_size 0;
     location ~* forgotpassword { return 403; }
+    location ~* "/users/(authenticatebyname|[^/]+/authenticate)/?$" { limit_req zone=login burst=9 nodelay; limit_req zone=loginconn burst=30 nodelay; limit_req_status 429; client_max_body_size 8k; proxy_pass http://127.0.0.1:18097; include /etc/nginx/media-proxy.conf; }
     location ~* "/(videos|audio|subtitles)/.*\"" { return 403; }
     location / { proxy_pass http://127.0.0.1:18097; include /etc/nginx/media-proxy.conf; }
 }

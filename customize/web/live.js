@@ -56,5 +56,17 @@
       box.appendChild(b);
     }
   }
+  /* Too many logins from one address (nginx answers 429): say so. Jellyfin would tell people to check if the server is running. */
+  var ask = window.fetch;
+  if (ask) window.fetch = function (what) {
+    var answer = ask.apply(this, arguments), url = String(what && what.url || what);
+    if (/\/users\/authenticatebyname/i.test(url)) answer.then(function (r) { if (r.status === 429) explain(40); }, function () {});
+    return answer;
+  };
+  function explain(left) {
+    var box = document.querySelector(".dialog.opened, .dialog"), head = box && box.querySelector(".formDialogHeaderTitle"), text = box && box.querySelector(".text");
+    if (!text) { if (left) setTimeout(function () { explain(left - 1); }, 50); return; }
+    if (head) head.textContent = fa ? "کمی صبر کنید" : "Please wait"; text.textContent = fa ? "تعداد تلاش برای ورود زیاد بود. یک دقیقه دیگر دوباره امتحان کنید." : "Too many login attempts. Try again in a minute.";
+  }
   document.addEventListener("DOMContentLoaded", function () { title(); new MutationObserver(title).observe(document.head, { childList: true, subtree: true, characterData: true }); new MutationObserver(update).observe(document.body, { childList: true, subtree: true }); update(); });
 })();
