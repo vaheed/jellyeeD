@@ -119,7 +119,7 @@ nginx adds these files to Jellyfin's page. Jellyfin itself is not changed and no
 
 They work in web browsers and in apps that show the web page of the server. TV apps with their own screens, for example on Android TV, keep their own look.
 
-**Theme.** The colors are at the top of `customize/web/theme.css`. The theme is used for everybody, also for people who chose another theme in their settings.
+**Theme.** The look follows the Moonlight color theme of Plex: a dark blue-grey background that is lighter in the corners, a sky blue accent, small corners and a white frame around the selected poster. The colors are at the top of `customize/web/theme.css`. The theme is used for everybody, also for people who chose another theme in their settings.
 
 **Home page.** Each user sees only the libraries they may see. The home sections in the user's settings are not used. To change or remove a row, look for its title in `customize/web/home.js`.
 

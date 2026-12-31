@@ -90,7 +90,7 @@
       if (own || up) {
         var b = el("div", "moonBack"), x = new Image(), w = Math.max(innerWidth, innerHeight * 1.4) * Math.min(devicePixelRatio || 1, 2) > 1300 ? 1920 : 1280;
         x.onload = function () { if (here()) { b.style.backgroundImage = 'url("' + x.src + '")'; page.insertBefore(b, page.firstChild); b.offsetWidth; b.classList.add("on"); } };
-        x.src = api.getUrl("Items/" + (own ? i.Id : i.ParentBackdropItemId) + "/Images/Backdrop/0", { maxWidth: w, quality: 85, tag: own || up });
+        x.src = api.getUrl("Items/" + (own ? i.Id : i.ParentBackdropItemId) + "/Images/Backdrop/0", { maxWidth: w, quality: 92, tag: own || up });
       }
       if (KINDS.indexOf(i.Type) < 0) return;
       var of = i.SeriesId || item, about = names.ask("browse?items=" + of).catch(function () { return {}; });

@@ -23,7 +23,7 @@
   function picture(id, kind, tag, css) {
     var w = css * Math.min(devicePixelRatio || 1, 2), sizes = [240, 400, 640, 960, 1280, 1920], i = 0;
     while (i < sizes.length - 1 && sizes[i] < w) i++;
-    return api().getUrl("Items/" + id + "/Images/" + kind, { maxWidth: sizes[i], quality: 85, tag: tag });
+    return api().getUrl("Items/" + id + "/Images/" + kind, { maxWidth: sizes[i], quality: 92, tag: tag });
   }
   function img(src, eager) { var x = el("img"); x.alt = ""; x.decoding = "async"; if (!eager) x.loading = "lazy"; x.onerror = function () { x.remove(); }; x.src = src; return x; }
   function poster(i) {
@@ -103,9 +103,9 @@
     var o = [i.ProductionYear, (more && more.genres || i.Genres || []).slice(0, 2).map(names.genre).join(farsi() ? "، " : ", ")];
     if (more && more.countries.length) { var c = el("span"); c.appendChild(names.flag(more.countries[0])); c.appendChild(document.createTextNode(" " + names.country(more.countries[0]))); o.push(c); }
     if (i.Type === "Movie" && i.RunTimeTicks) { var m = Math.round(i.RunTimeTicks / 6e8); o.push(farsi() ? m + " دقیقه" : m >= 60 ? Math.floor(m / 60) + "h " + m % 60 + "m" : m + "m"); }
-    if (i.OfficialRating) o.push(i.OfficialRating); if (r) { if (r.imdb) o.push("IMDb " + r.imdb.toFixed(1)); if (r.tomatoes !== null) o.push("Rotten Tomatoes " + r.tomatoes + "%"); }
+    if (i.OfficialRating) o.push(el("span", "cert", i.OfficialRating)); if (r) { if (r.imdb) o.push("IMDb " + r.imdb.toFixed(1)); if (r.tomatoes !== null) o.push("Rotten Tomatoes " + r.tomatoes + "%"); }
     if (!r && i.CommunityRating) o.push("★ " + i.CommunityRating.toFixed(1));
-    var p = el("p", "moonFacts"); o.filter(Boolean).forEach(function (x, n) { if (n) p.appendChild(document.createTextNode("  ·  ")); var b = el("bdi"); b.append(x); p.appendChild(b); }); return p;
+    var p = el("p", "moonFacts"); o.filter(Boolean).forEach(function (x, n) { if (n) p.appendChild(document.createTextNode(" ")); var b = el("bdi"); b.append(x); p.appendChild(b); }); return p;
   }
   function hero(home, found) {
     var box = list("moonHero"), dots = el("div", "moonDots"), slides = [], at = -1, timer, still = matchMedia("(prefers-reduced-motion: reduce)").matches, stop = still, hold = false;

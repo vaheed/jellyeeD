@@ -1,7 +1,9 @@
 /* The page of a movie, show, season or episode: picture behind the page, ratings and comments. Used by details.js */
 .moonBack { position: absolute; z-index: -1; top: 0; left: 0; right: 0; height: 100vh; background: center 20% / cover; opacity: 0; transition: opacity .8s; pointer-events: none; }
 .moonBack.on { opacity: 1; }
-.moonBack::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, var(--moon-bg), rgba(var(--moon-bg-rgb), .7) 55%, rgba(var(--moon-bg-rgb), .35)), linear-gradient(to right, rgba(var(--moon-bg-rgb), .75), rgba(var(--moon-bg-rgb), .2)); }
+.moonBack::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, var(--moon-bg), rgba(var(--moon-bg-rgb), .72) 50%, rgba(var(--moon-bg-rgb), .05)), linear-gradient(to right, rgba(var(--moon-bg-rgb), .85), rgba(var(--moon-bg-rgb), .5) 50%, rgba(var(--moon-bg-rgb), 0)); }
+[dir="rtl"] .moonBack::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, var(--moon-bg), rgba(var(--moon-bg-rgb), .72) 50%, rgba(var(--moon-bg-rgb), .05)), linear-gradient(to left, rgba(var(--moon-bg-rgb), .85), rgba(var(--moon-bg-rgb), .5) 50%, rgba(var(--moon-bg-rgb), 0)); }
+.layout-mobile .moonBack { display: none; }   /* Jellyfin shows the picture at the top there */
 #itemDetailPage { position: relative; isolation: isolate; }
 #itemDetailPage .detailPageWrapperContainer, #itemDetailPage .detailPagePrimaryContainer, #itemDetailPage .detailPagePrimaryContent, #itemDetailPage .detailPageSecondaryContainer { background: none !important; }
 #itemDetailPage { overflow-x: clip; }   /* Jellyfin's rows can make this page too wide */
@@ -9,10 +11,10 @@ html #itemDetailPage .detailRibbon { background: none !important; }
 #itemDetailPage .mainDetailButtons .btnReplay { margin-inline-start: .5rem; }
 
 .moonRatings { display: flex; flex-wrap: wrap; gap: .5rem; margin: .2rem 0 .8rem; padding: 0; list-style: none; }
-.moonRatings li { display: flex; white-space: nowrap; align-items: baseline; gap: .45rem; padding: .35rem .7rem; border-radius: var(--moon-radius); background: rgba(35, 41, 56, .85); color: var(--moon-soft); font-size: .9rem; }
+.moonRatings li { display: flex; white-space: nowrap; align-items: baseline; gap: .45rem; padding: .35rem .7rem; border-radius: var(--moon-radius); background: rgba(34, 50, 59, .85); color: var(--moon-soft); font-size: .9rem; }
 .moonRatings b { font-size: 1.05rem; color: #fff; }
 .moonTags { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 .8rem; padding: 0; list-style: none; }
-.moonTags a { display: inline-flex; align-items: center; gap: .4rem; min-height: 2rem; box-sizing: border-box; padding: .2rem .8rem; border: 1px solid rgba(200, 212, 255, .28); border-radius: 1rem; color: #dfe4f2; font-size: .9rem; text-decoration: none; }
+.moonTags a { display: inline-flex; align-items: center; gap: .4rem; min-height: 2rem; box-sizing: border-box; padding: .2rem .8rem; border: 1px solid rgba(190, 216, 230, .28); border-radius: var(--moon-radius); color: #d8e1e5; font-size: .9rem; text-decoration: none; }
 .moonTags a:hover { border-color: var(--moon-accent); color: #fff; } .moonTags a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .moonTags .moonFlag { font-size: 1.15rem; }
 .moonTagged .detailsGroupItem:has(a[href*="genreId="]), .moonTagged .genresGroup { display: none !important; }
@@ -22,7 +24,7 @@ html #itemDetailPage .detailRibbon { background: none !important; }
 .moonComments { max-width: 52rem; margin: 2.2rem 0 1rem; padding-inline-end: max(env(safe-area-inset-right), 3.3%); color: var(--moon-text); }
 .moonComments h2 { margin: 0 0 1rem; font-size: 1.4rem; font-weight: 600; }
 .moonComments form { margin: 0 0 1.6rem; }
-.moonComments textarea { display: block; box-sizing: border-box; width: 100%; min-height: 5.5rem; padding: .75rem .9rem; resize: vertical; border: 1px solid #66708c; border-radius: var(--moon-radius); background: var(--moon-paper); color: #fff; font: inherit; line-height: 1.5; }
+.moonComments textarea { display: block; box-sizing: border-box; width: 100%; min-height: 5.5rem; padding: .75rem .9rem; resize: vertical; border: 1px solid #5f7885; border-radius: var(--moon-radius); background: var(--moon-paper); color: #fff; font: inherit; line-height: 1.5; }
 .moonComments textarea:focus { outline: 2px solid var(--moon-accent); outline-offset: 0; border-color: transparent; }
 .moonComments textarea::placeholder { color: var(--moon-soft); opacity: 1; }
 .moonComments fieldset { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1.3rem; margin: .8rem 0; padding: 0; border: 0; }
@@ -30,7 +32,7 @@ html #itemDetailPage .detailRibbon { background: none !important; }
 .moonComments label { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.4rem; cursor: pointer; }
 .moonComments input { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--moon-accent); }
 .moonComments .send { min-height: 2.75rem; padding: 0 1.4rem; border: 0; border-radius: var(--moon-radius); background: var(--moon-accent); color: var(--moon-on-accent); font: inherit; font-weight: 600; cursor: pointer; }
-.moonComments .send:hover { background: #b3c3ff; }
+.moonComments .send:hover { background: #96d3ee; }
 .moonComments .send:disabled { opacity: .6; cursor: default; }
 .moonComments .wrong { margin: .7rem 0; color: #ffb4ab; }
 .moonComments .wrong:empty { display: none; }
@@ -53,7 +55,7 @@ html #itemDetailPage .detailRibbon { background: none !important; }
 
 .moonComments .rate { display: flex; flex-wrap: wrap; align-items: center; margin: 0 0 .8rem; }
 .moonComments .rate > span { margin-inline-end: .7rem; color: var(--moon-soft); }
-.moonComments .star { width: 2.6rem; height: 2.6rem; padding: 0; border: 0; background: none; color: #5b6580; font: 1.7rem/1 sans-serif; cursor: pointer; }
+.moonComments .star { width: 2.6rem; height: 2.6rem; padding: 0; border: 0; background: none; color: #566d79; font: 1.7rem/1 sans-serif; cursor: pointer; }
 .moonComments .star.on, .moonComments .rate:hover .star:hover { color: #ffcb52; }
 .moonComments .off { margin-inline-start: .7rem; min-height: 2.4rem; padding: 0; border: 0; background: none; color: var(--moon-soft); font: inherit; font-size: .87rem; cursor: pointer; }
 .moonComments .off:hover { color: #fff; text-decoration: underline; } .moonComments .off[hidden] { display: none; }
