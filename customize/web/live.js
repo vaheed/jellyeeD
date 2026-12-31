@@ -11,7 +11,7 @@
   /* Vazir font: the whole site in Farsi, and the Farsi button in English. Icon fonts are left alone. */
   var css = document.createElement("style");
   css.textContent = splash + '@font-face{font-family:Vazirmatn;src:url(/custom/vazirmatn.woff2) format("woff2");font-weight:100 900;font-display:swap}#loginPage .liveLang:lang(fa){font-family:Vazirmatn,sans-serif}' +
-    (fa ? 'html,body,body *:not(.material-icons):not([class*="material-icons"]):not([class*="material-symbols"]){font-family:Vazirmatn,"Noto Sans",sans-serif!important}' : "");
+    (fa ? 'html,body,body *:not(.material-icons):not([class*="material-icons"]):not([class*="material-symbols"]):not(.moonFlag){font-family:Vazirmatn,"Noto Sans",sans-serif!important}' : "");
   document.head.appendChild(css);
   var words = fa ? { signup: "ساخت حساب جدید", forgot: "فراموشی رمز عبور", apps: "برنامه‌ها" } : { signup: "New account", forgot: "Forgot password", apps: "Apps" };
   /* Login page background: wallpapers of the latest TV shows, a new one every 30 seconds. It lives inside the login page,
