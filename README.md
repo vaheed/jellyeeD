@@ -1,4 +1,4 @@
-# jellyeeD: Jellyfin with signup, Farsi and safe upgrades
+# jellyeeD: Jellyfin with signup, live TV and safe upgrades
 
 A ready-to-run [Jellyfin](https://jellyfin.org) server in one folder. Jellyfin itself is the official image and is never modified, so you can upgrade it at any time and keep every customization.
 
@@ -27,13 +27,13 @@ The pictures come from a test server with test users.
 - Ratings of IMDb, Rotten Tomatoes and Metacritic on each movie and show, and 1 to 5 stars from your own users
 - Comments on every movie, show, season and episode, with spoilers blurred until somebody chooses to see them
 - Everything of the theme, the home page and the comments comes from your own server, nothing from other sites
-- Farsi and English, right-to-left pages and the Vazirmatn font
+- More than one language, with a language button on the login page and support for right-to-left pages
 - Own login page text, buttons and colors
 - Login page with wallpapers of the latest TV shows, a new one every 30 seconds, and the same look on the signup, forgot password and apps pages
 - Your domain name on the loading screen, in the browser tab and as the name of the installed web app, with an own icon in place of the Jellyfin logo
 - Apps page with the server address and links to the TV and phone apps
 - A page for live TV with languages, categories, search, favorites, recently watched and popular channels
-- Popular channels in Persian, English, Arabic, Turkish, Kurdish, German, French, Spanish, Italian, Russian, Hindi and more. Religious channels are never shown
+- Popular channels in English, Arabic, Turkish, Kurdish, German, French, Spanish, Italian, Russian, Hindi and more. Religious channels are never shown
 - Live TV from the public [iptv-org](https://github.com/iptv-org/iptv) list, tested every hour so only working channels stay, with a relay that makes them start faster
 - HTTPS through nginx, with Jellyfin's own password reset page blocked
 - Upgrade with one command, with a backup and an automatic way back
@@ -102,7 +102,7 @@ Set `MEDIA_CHECK` in `.env` to a folder inside the share. Jellyfin waits until i
 
     ./upgrade.sh 12.5
 
-It downloads the version, makes a backup, starts the new version and checks it. If it does not start, the old version and its data come back. Then check the home page, the New account button, the فارسی button, one login and one movie. Delete old files in `backups/` when the disk gets full.
+It downloads the version, makes a backup, starts the new version and checks it. If it does not start, the old version and its data come back. Then check the home page, the New account button, the language button, one login and one movie. Delete old files in `backups/` when the disk gets full.
 
 **These customizations.**
 
@@ -115,11 +115,11 @@ It downloads the version, makes a backup, starts the new version and checks it. 
 | Change | File | Then run |
 |---|---|---|
 | Domain, media folder, login text, Telegram name | `.env` | `docker compose up -d` |
-| Texts of signup and forgot password (English and Farsi) | `customize/signup.py` | `docker compose restart customize` |
+| Texts of signup and forgot password (all languages) | `customize/signup.py` | `docker compose restart customize` |
 | Buttons and colors of the login page | `customize/login.txt`, `customize/login.css` | `docker compose restart customize` |
 | Links on the Apps page | `customize/signup.py` | `docker compose restart customize` |
 | Live TV channels: order, add, hide | `customize/tv-channels.txt` | `docker compose restart customize` |
-| Farsi button and font | `customize/web/live.js` | nothing, refresh the page |
+| Language button and font | `customize/web/live.js` | nothing, refresh the page |
 | Colors of the theme | `customize/web/theme.css` | nothing, refresh the page |
 | Rows of the home page | `customize/web/home.js`, `customize/web/home.css` | nothing, refresh the page |
 | Comments and ratings | `customize/comments.py`, `customize/browse.py`, `customize/web/details.js` | `docker compose restart customize` |
@@ -127,7 +127,7 @@ It downloads the version, makes a backup, starts the new version and checks it. 
 
 `{SITE}` and `{LOGIN_TEXT}` in `login.txt` are filled in from `.env`. Login text and CSS typed in the Jellyfin dashboard are replaced by these files when `customize` starts.
 
-Common library names, for example Movies or Persian TV shows, are shown in Farsi to people who use Farsi, also in the title of the browser tab. For another name, add it to `LIBRARIES` in `customize/web/names.js`.
+Common library names, for example Movies or TV shows, are shown in the language of the user, also in the title of the browser tab. For another name, add it to `LIBRARIES` in `customize/web/names.js`.
 
 To add another language, add a word list like `FA` in `customize/signup.py` and the matching words in `customize/web/live.js`.
 
