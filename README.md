@@ -4,13 +4,13 @@ A ready-to-run [Jellyfin](https://jellyfin.org) server in one folder. Jellyfin i
 
 ![Home page](screenshots/home.jpg)
 
-| Movie page | Live TV |
+| Movie page | Show page |
 |---|---|
-| ![Movie page](screenshots/movie.jpg) | ![Live TV](screenshots/live-tv.jpg) |
-| **Farsi home page** | **Farsi show page** |
-| ![Farsi home page](screenshots/home-farsi.jpg) | ![Farsi show page](screenshots/show-farsi.jpg) |
-| **Genres and countries** | **Login page** |
-| ![Genres and countries](screenshots/genres.jpg) | ![Login page](screenshots/login.jpg) |
+| ![Movie page](screenshots/movie.jpg) | ![Show page](screenshots/show.jpg) |
+| **Live TV** | **Genres and countries** |
+| ![Live TV](screenshots/live-tv.jpg) | ![Genres and countries](screenshots/genres.jpg) |
+| **Comments, with spoilers blurred** | **Login page** |
+| ![Comments](screenshots/comments.jpg) | ![Login page](screenshots/login.jpg) |
 
 <img src="screenshots/home-phone.jpg" alt="Home page on a phone" width="260"> <img src="screenshots/movie-phone.jpg" alt="Movie page on a phone" width="260"> <img src="screenshots/live-tv-phone.jpg" alt="Live TV on a phone" width="260">
 
