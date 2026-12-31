@@ -45,6 +45,7 @@
     var a = document.createElement("a"), i = document.createElement("span"), n = document.createElement("span");
     a.href = href; i.className = "material-icons " + icon; i.setAttribute("aria-hidden", "true"); n.textContent = name; if (end) a.className = "end"; a.appendChild(i); a.appendChild(n); rail.appendChild(a);
   }
+  function name(n) { return window.moonNames && window.moonNames.library ? window.moonNames.library(n) : n; }
   function fill(id, phone) {
     var key = id + phone + farsi(); if (user === key) return; user = key; rail.setAttribute("aria-label", t("Menu"));
     window.ApiClient.getUser(id).then(function (u) { root.style.setProperty("--moon-initial", JSON.stringify((Array.from(String(u.Name).trim())[0] || "").toUpperCase())); root.classList.add("moonInitial"); }).catch(function () {});
@@ -52,7 +53,7 @@
       if (user !== key) return; var views = r.Items || []; rail.textContent = "";
       if (!phone) add("#/search", "search", t("Search"));
       add("#/home", "home", t("Home"));
-      views.slice(0, phone ? 3 : 12).forEach(function (v) { add(link(v), ICONS[v.CollectionType] || "folder", v.Name); });
+      views.slice(0, phone ? 3 : 12).forEach(function (v) { add(link(v), ICONS[v.CollectionType] || "folder", name(v.Name)); });
       add("#/home?tab=1", "favorite", t("Favorites")); if (!phone) add("#/mypreferencesmenu", "settings", t("Settings"), true); mark();
     }).catch(function () { user = ""; });
   }
@@ -67,7 +68,14 @@
     var on = !!id && !away && !root.classList.contains("layout-tv") && !!document.querySelector(".MuiAppBar-root") && (phone || wide.matches);
     root.classList.toggle("moonPhone", phone); root.classList.toggle("moonRailOn", on); if (on) { fill(id, phone); mark(); }
   }
+  /* The names of the libraries in Jellyfin's own menu and page titles, for people who use Farsi */
+  function translate() {
+    if (farsi()) document.querySelectorAll(".MuiDrawer-paper .MuiListItemText-primary, .mainDrawer .navMenuOptionText, .pageTitle").forEach(function (e) {
+      var x = e.firstChild; if (!x || x.nodeType !== 3 || e.childNodes.length > 1) return; var n = name(x.nodeValue); if (n !== x.nodeValue) x.nodeValue = n;
+    });
+  }
   document.addEventListener("DOMContentLoaded", function () {
+    var soon; new MutationObserver(function () { if (!soon) soon = setTimeout(function () { soon = 0; translate(); }, 30); }).observe(document.body, { childList: true, subtree: true });
     field = document.createElement("div"); field.className = "moonField"; document.body.insertBefore(field, document.body.firstChild);
     rail = document.createElement("nav"); rail.className = "moonRail"; document.body.appendChild(rail);
     var asked; new MutationObserver(function () { if (!asked) asked = setTimeout(function () { asked = 0; update(); }, 60); }).observe(document.getElementById("reactRoot") || document.body, { childList: true, subtree: true }); update();
