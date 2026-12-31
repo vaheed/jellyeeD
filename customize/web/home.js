@@ -9,11 +9,12 @@
 
   var FA = { "Play": "پخش", "Resume": "ادامه پخش", "More info": "اطلاعات بیشتر", "Featured": "پیشنهاد ویژه", "Up Next": "ادامه تماشا", "Libraries": "کتابخانه‌ها", "New in {0}": "تازه‌های {0}", "Just released": "تازه منتشر شده",
     "Top 10 movies for today": "۱۰ فیلم برتر امروز", "Top 10 shows for today": "۱۰ سریال برتر امروز", "Because you watched {0}": "چون {0} را دیدید", "My favorites": "علاقه‌مندی‌های من", "Live TV": "تلویزیون زنده",
-    "Something different today": "امروز یک چیز متفاوت", "Live": "زنده", "Watch": "تماشا", "Channel {0}": "کانال {0}", "{0} channels": "{0} کانال", "Search channels": "جستجوی کانال", "Recently watched": "آخرین تماشا", "Popular": "پربیننده", "All channels": "همه کانال‌ها", "Favorites": "علاقه‌مندی‌ها", "Persian": "فارسی", "Surprise me": "یک کانال تصادفی", "Add to favorites": "افزودن به علاقه‌مندی‌ها", "Remove from favorites": "حذف از علاقه‌مندی‌ها", "Guide": "برنامه‌ها", "Movies & series": "فیلم و سریال", "News": "خبر", "Music": "موسیقی", "Sports": "ورزش", "Kids": "کودک", "Documentary": "مستند", "Entertainment": "سرگرمی", "Culture": "فرهنگ", "Religious": "مذهبی", "General": "عمومی", "Previous": "قبلی", "Next": "بعدی", "Pause": "توقف", "Continue": "ادامه", "Show {0}": "نمایش {0}", "{0} min left": "{0} دقیقه مانده", "Season {0}": "فصل {0}", "Watched": "دیده شده",
+    "Something different today": "امروز یک چیز متفاوت", "New episodes": "قسمت‌های تازه", "Live": "زنده", "Watch": "تماشا", "Channel {0}": "کانال {0}", "{0} channels": "{0} کانال", "Search channels": "جستجوی کانال", "Recently watched": "آخرین تماشا", "Popular": "پربیننده", "All channels": "همه کانال‌ها", "Favorites": "علاقه‌مندی‌ها", "Persian": "فارسی", "Surprise me": "یک کانال تصادفی", "Add to favorites": "افزودن به علاقه‌مندی‌ها", "Remove from favorites": "حذف از علاقه‌مندی‌ها", "Guide": "برنامه‌ها", "Movies & series": "فیلم و سریال", "News": "خبر", "Music": "موسیقی", "Sports": "ورزش", "Kids": "کودک", "Documentary": "مستند", "Entertainment": "سرگرمی", "Culture": "فرهنگ", "Religious": "مذهبی", "General": "عمومی", "Previous": "قبلی", "Next": "بعدی", "Pause": "توقف", "Continue": "ادامه", "Show {0}": "نمایش {0}", "{0} min left": "{0} دقیقه مانده", "Season {0}": "فصل {0}", "Watched": "دیده شده",
     "Genres": "ژانرها", "Countries": "کشورها", "Loved by our users": "محبوب کاربران ما", "From {0}": "ساخت {0}", "{0} titles": "{0} عنوان", "1 title": "۱ عنوان", "All": "همه", "Movies": "فیلم‌ها", "Shows": "سریال‌ها", "Back to home": "بازگشت به خانه", "Newest first": "جدیدترین‌ها", "Highest rated": "بالاترین امتیاز", "Release year": "سال ساخت", "Order": "ترتیب", "Nothing here.": "چیزی نیست.", "Not available right now.": "در حال حاضر در دسترس نیست." };
   function farsi() { return /^fa/i.test(root.lang || root.getAttribute("data-culture") || ""); }
   function t(s, x) { s = farsi() && FA[s] || s; return x === undefined ? s : s.replace("{0}", x); }
   function el(tag, name, text) { var e = document.createElement(tag); if (name) e.className = name; if (text !== undefined) e.textContent = text; return e; }
+  function fresh(n) { n = names.library(n); return farsi() && /ها$/.test(n) ? n + "ی تازه" : farsi() && /های فارسی$/.test(n) ? n + " تازه" : t("New in {0}", n); }
   function titles(n) { return t(n === 1 ? "1 title" : "{0} titles", count(n)); }
   function icon(name) { var i = el("span", "material-icons " + name); i.setAttribute("aria-hidden", "true"); return i; }
   function api() { return window.ApiClient; }
@@ -118,7 +119,7 @@
     var logo = live ? tags.Primary && [i.Id, "Primary", tags.Primary] : tags.Logo ? [i.Id, "Logo", tags.Logo] : i.ParentLogoImageTag ? [i.ParentLogoItemId, "Logo", i.ParentLogoImageTag] : null;
     mark(s, i); s.item = i;
     if (logo) { var l = img(picture(logo[0], logo[1], logo[2], 380), true); l.className = "moonLogo"; l.alt = name; l.onerror = function () { h.textContent = name; }; h.appendChild(l); } else h.textContent = name;
-    a.appendChild(h); if (ep) a.appendChild(el("p", "moonSub", i.Name)); if (live) { var p = el("p", "moonFacts"); p.appendChild(el("span", "moonLive", t("Live"))); p.appendChild(el("bdi", "", i.Name)); p.appendChild(el("bdi", "", t("Channel {0}", i.Number || i.ChannelNumber || ""))); a.appendChild(p); } else a.appendChild(facts(i));
+    a.appendChild(h); if (ep) a.appendChild(el("p", "moonSub", i.Name)); if (live) { var p = el("p", "moonFacts"); p.appendChild(el("span", "moonLive", t("Live"))); p.appendChild(el("bdi", "", i.Name)); p.appendChild(el("bdi", "", t("Channel {0}", i.Number || i.ChannelNumber || ""))); a.appendChild(p); } else { var about = facts(i); if (i.more) about.insertBefore(el("span", "more", t("New episodes")), about.firstChild); a.appendChild(about); }
     if (i.Overview) { var o = el("p", "moonText", i.Overview); o.dir = "auto"; a.appendChild(o); }
     var cast = (i.People || []).filter(function (x) { return x.Type === "Actor"; }).slice(0, 4).map(function (x) { return "\u2068" + x.Name + "\u2069"; }).join(farsi() ? "، " : ", "), who = el("p", "moonCast", cast); a.appendChild(who);
     var play = el("button", "moonButton play itemAction"); play.type = "button"; play.setAttribute("data-action", live ? "play" : "resume"); play.appendChild(icon("play_arrow")); play.appendChild(document.createTextNode(t(live ? "Watch" : i.UserData && i.UserData.PlaybackPositionTicks ? "Resume" : "Play"))); b.appendChild(play);
@@ -254,19 +255,30 @@
     }
     var rows = el("div", "moonRows"); home.appendChild(rows); home.day = day(); fit(home);
     function top(kind) { return find({ includeItemTypes: kind, sortBy: "CommunityRating", sortOrder: "Descending", imageTypes: "Backdrop", limit: kind === "Movie" ? 120 : 60 }).then(items); }
-    function newest(kind) { return find({ includeItemTypes: kind, sortBy: "DateCreated", sortOrder: "Descending", imageTypes: "Backdrop", limit: 60, fields: "DateCreated" }).then(items); }
-    /* The large pictures: only titles that were added in the last month, other ones every day. In a quiet month it looks back two or three months, and last of all at the newest titles there are. */
-    function added(movies, shows) {
-      var all = movies.concat(shows), days = [31, 62, 93].filter(function (d) { return all.filter(since(d)).length >= 8; })[0] || (all.some(since(93)) ? 93 : 0);
-      function since(d) { return function (i) { return Date.now() - Date.parse(i.DateCreated) < d * 864e5; }; }
-      movies = days ? movies.filter(since(days)) : movies.slice(0, 4); shows = days ? shows.filter(since(days)) : shows.slice(0, 4);
-      var m = daily(movies, Math.max(4, 8 - shows.length), 1), s = daily(shows, Math.max(4, 8 - movies.length), 2), l = [];
-      for (var n = 0; n < 8; n++) l.push(m[n], s[n]); return l.filter(Boolean).slice(0, 8);
+    function newest(q) { return find(Object.assign({ sortBy: "DateCreated", sortOrder: "Descending", imageTypes: "Backdrop", limit: 60, fields: "DateCreated" }, q)).then(items); }
+    /* When a show came in and when it was last on TV, from its newest episodes. The date of the show itself is the one of its folder, and that is new again when a disk was copied or a library was made again. */
+    var shows = {};
+    function born(i) { return i.Type === "Series" ? (shows[i.Id] || {}).added || 0 : Date.parse(i.DateCreated) || 0; }
+    function newShows() {
+      return find({ includeItemTypes: "Episode", sortBy: "DateCreated", sortOrder: "Descending", limit: 400, fields: "DateCreated", enableImages: false, enableUserData: false }).then(items).then(function (l) {
+        l.forEach(function (e) { if (!e.SeriesId) return; var s = shows[e.SeriesId] = shows[e.SeriesId] || { added: 0, aired: 0 }; s.added = Math.max(s.added, Date.parse(e.DateCreated) || 0); s.aired = Math.max(s.aired, Date.parse(e.PremiereDate) || 0); });
+        var want = Object.keys(shows).sort(function (a, b) { return shows[b].added - shows[a].added; }).slice(0, 60); return want.length ? newest({ includeItemTypes: "Series", ids: want.join(",") }) : [];
+      });
+    }
+    /* The large pictures: only titles that were added in the last month and came out in the last year, other ones every day. In a quiet month it looks back two or three months, then also at older titles, and last of all at the newest ones there are. */
+    function added(movies, series) {
+      var DAY = 864e5, all = movies.concat(series).sort(function (a, b) { return born(b) - born(a); }), l = [];
+      function out(i) { return Math.max(Date.parse(i.PremiereDate) || 0, (shows[i.Id] || {}).aired || 0) || (i.ProductionYear ? Date.UTC(i.ProductionYear, 11, 31) : 0); }
+      [[31, 1], [62, 1], [93, 1], [31, 0], [62, 0], [93, 0]].some(function (x) { l = all.filter(function (i) { return Date.now() - born(i) < x[0] * DAY && (!x[1] || Date.now() - out(i) < 365 * DAY); }); return l.length >= 8; });
+      if (!l.length) l = all.slice(0, 8);
+      movies = l.filter(function (i) { return i.Type !== "Series"; }); series = l.filter(function (i) { return i.Type === "Series"; });
+      var m = daily(movies, Math.max(4, 8 - series.length), 1), s = daily(series, Math.max(4, 8 - movies.length), 2), r = [];
+      for (var n = 0; n < 8; n++) r.push(m[n], s[n]); return r.filter(Boolean).slice(0, 8);
     }
     function ids(l) { return l.map(function (i) { return i.Id; }); }
-    Promise.all([kept(user, "UserViews", { userId: user }), newest("Movie"), newest("Series")]).then(function (r) {
+    Promise.all([kept(user, "UserViews", { userId: user }), newest({ includeItemTypes: "Movie" }), newShows()]).then(function (r) {
       var want = added(r[1], r[2]).map(function (i) { return i.Id; });
-      return (want.length ? get("Items", { userId: user, ids: want.join(","), fields: "Overview,Genres,ProviderIds", enableImageTypes: "Primary,Backdrop,Logo", imageTypeLimit: 1, enableTotalRecordCount: false }) : Promise.resolve([])).then(function (x) { return [r[0], want.map(function (id) { return items(x).filter(function (i) { return i.Id === id; })[0]; }).filter(Boolean)]; });
+      return (want.length ? get("Items", { userId: user, ids: want.join(","), fields: "Overview,Genres,ProviderIds", enableImageTypes: "Primary,Backdrop,Logo", imageTypeLimit: 1, enableTotalRecordCount: false }) : Promise.resolve([])).then(function (x) { return [r[0], want.map(function (id) { return items(x).filter(function (i) { return i.Id === id; })[0]; }).filter(Boolean).map(function (i) { i.more = i.Type === "Series" && Date.now() - Date.parse(i.PremiereDate) > 31536e6 && Date.now() - (shows[i.Id] || {}).aired < 31536e6; return i; })]; });
     }).then(function (r) {
       var views = items(r[0]), top10 = r[1];
       if (!home.isConnected) return;
@@ -277,9 +289,9 @@
       var media = views.filter(function (v) { return v.CollectionType === "movies" || v.CollectionType === "tvshows" || v.CollectionType === "homevideos" || !v.CollectionType; });
       var live = views.filter(function (v) { return v.CollectionType === "livetv"; })[0];
       /* What came in the last three days is always first. The rest of the row is new every day, more often from the newest ones. */
-      media.forEach(function (v, n) { later(row(rows, "", t("New in {0}", v.Name), function () {
+      media.forEach(function (v, n) { later(row(rows, "", fresh(v.Name), function () {
         return kept(user, "Items/Latest", { userId: user, parentId: v.Id, limit: 60, imageTypeLimit: 1, enableImageTypes: "Primary", fields: "DateCreated" }).then(items).then(function (l) {
-          var fresh = l.filter(function (i) { return Date.now() - Date.parse(i.DateCreated) < 2592e5; }).slice(0, 12), old = l.filter(function (i) { return fresh.indexOf(i) < 0; });
+          var fresh = l.filter(function (i) { return Date.now() - born(i) < 2592e5; }).slice(0, 12), old = l.filter(function (i) { return fresh.indexOf(i) < 0; });
           return fresh.concat(daily(old.slice(0, 20), 8, 10 + n), daily(old.slice(20), 12, 20 + n)).slice(0, 24);
         }); }, { href: url(v) })); });
       later(home.next = row(rows, "wide", t("Up Next"), upNext));
@@ -305,7 +317,7 @@
       daily(more, more.length, 47).forEach(function (make) { later(make()); });
       if (!root.classList.contains("moonRailOn") || root.classList.contains("moonPhone")) later(row(rows, "tiles", t("Libraries"), function () { return views; }, { card: function (v) {
         var a = el("a", "moonCard"), p = el("span", "moonPicture"), tag = (v.ImageTags || {}).Primary; a.href = url(v);
-        if (tag) p.appendChild(img(picture(v.Id, "Primary", tag, 270))); else p.appendChild(el("span", "noArt", v.Name)); a.appendChild(p); a.appendChild(el("span", "moonName", v.Name)); return a; } }));
+        if (tag) p.appendChild(img(picture(v.Id, "Primary", tag, 270))); else p.appendChild(el("span", "noArt", names.library(v.Name))); a.appendChild(p); a.appendChild(el("span", "moonName", names.library(v.Name))); return a; } }));
       later(row(rows, "tiles", t("Genres"), function () { return own("browse").then(function (b) { return daily(b.genres, 100, 48); }); }, { card: function (g) { return tile("genre", g); } }));
       later(row(rows, "tiles", t("Countries"), function () { return own("browse").then(function (b) { return b.countries.slice().sort(function (x, y) { return y.count - x.count; }); }); }, { card: function (g) { return tile("country", g); } }));
       later(row(rows, "", "", function () {   /* Not a row itself: chooses the genres and countries of today for the rows below */
